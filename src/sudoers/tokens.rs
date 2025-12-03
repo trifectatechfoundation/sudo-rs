@@ -182,7 +182,15 @@ pub type Command = (SimpleCommand, Args);
 
 /// A type that is specific to 'only commands', that can only happen in "Defaults!command" contexts;
 /// which is essentially a subset of "Command"
-pub type SimpleCommand = glob::Pattern;
+pub struct SimpleCommand(<SimpleCommand as std::ops::Deref>::Target);
+
+impl std::ops::Deref for SimpleCommand {
+    type Target = glob::Pattern;
+
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
 
 impl Token for Command {
     const MAX_LEN: usize = 1024;
@@ -259,7 +267,9 @@ impl Token for SimpleCommand {
 
     fn construct(mut cmd: String) -> Result<Self, String> {
         let make_pattern = |pat: String| {
-            glob::Pattern::new(&pat).map_err(|err| format!("wildcard pattern error {err}"))
+            glob::Pattern::new(&pat)
+                .map(SimpleCommand)
+                .map_err(|_| "wildcard pattern error".to_string())
         };
 
         // detect the two edges cases
