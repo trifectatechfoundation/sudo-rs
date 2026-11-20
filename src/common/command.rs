@@ -58,7 +58,7 @@ fn escaped(arguments: Vec<OsString>) -> OsString {
 
 //checks whether the Path is actually describing a qualified path (i.e. contains "/")
 //or just specifying the name of a file (in which case we are going to resolve it via PATH)
-fn is_qualified(path: impl AsRef<Path>) -> bool {
+pub(crate) fn is_qualified(path: impl AsRef<Path>) -> bool {
     path.as_ref().parent() != Some(Path::new(""))
 }
 
