@@ -1,0 +1,9 @@
+#%PAM-1.0
+# Example /etc/pam.d/sudo configuration for Fedora / RHEL
+
+auth       include      system-auth
+account    include      system-auth
+password   include      system-auth
+session    optional     pam_keyinit.so revoke
+session    required     pam_limits.so
+session    include      system-auth
