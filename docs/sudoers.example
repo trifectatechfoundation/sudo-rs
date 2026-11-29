@@ -26,8 +26,12 @@ Defaults secure_path="/usr/sbin:/usr/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 ## not the user's own terminal, to prevent command injection.
 # Defaults>root !use_pty
 ##
-## Uncomment if the historical silent password prompt is desired
-# Defaults !pwfeedback
+## Show an asterisk for each character typed at the password prompt.
+## This helps users who are not used to silent password prompts, but
+## lets an onlooker see the length of the password. Remove this line
+## (or replace it with "Defaults !pwfeedback") for the historical
+## silent password prompt.
+Defaults pwfeedback
 
 ### User privilege specifications
 
