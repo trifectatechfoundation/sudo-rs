@@ -91,3 +91,58 @@ pub(super) fn mark_fds_as_cloexec(lowfd: c_int) -> io::Result<bool> {
 
     Ok(true)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn list_fds_retries_full_and_growing_snapshots() {
+        let mut calls = 0;
+        let fds = list_fds(|buffer| {
+            calls += 1;
+            // First snapshot fills the initial 32-entry buffer; subsequent
+            // snapshots grow well past the old 4-entry margin.
+            let count = if calls == 1 { 32 } else { 100 };
+            let filled = count.min(buffer.len());
+            for (i, entry) in buffer[..filled].iter_mut().enumerate() {
+                entry.proc_fd = i as c_int;
+            }
+            Ok(filled * size_of::<libc::proc_fdinfo>())
+        })
+        .unwrap();
+
+        assert_eq!(calls, 3);
+        assert_eq!(fds.len(), 100);
+        assert_eq!(fds.last().unwrap().proc_fd, 99);
+    }
+
+    #[test]
+    fn list_fds_handles_empty_snapshot() {
+        let mut calls = 0;
+        let fds = list_fds(|_| {
+            calls += 1;
+            Ok(0)
+        })
+        .unwrap();
+
+        assert_eq!(calls, 1);
+        assert!(fds.is_empty());
+    }
+
+    #[test]
+    fn list_fds_rejects_unaligned_and_oversized_counts() {
+        let unaligned = list_fds(|_| Ok(size_of::<libc::proc_fdinfo>() + 1)).unwrap_err();
+        assert_eq!(unaligned.kind(), io::ErrorKind::InvalidData);
+
+        let oversized =
+            list_fds(|buf| Ok(size_of_val(buf) + size_of::<libc::proc_fdinfo>())).unwrap_err();
+        assert_eq!(oversized.kind(), io::ErrorKind::InvalidData);
+    }
+
+    #[test]
+    fn list_fds_propagates_query_errors() {
+        let err = list_fds(|_| Err(io::Error::from_raw_os_error(libc::EPERM))).unwrap_err();
+        assert_eq!(err.raw_os_error(), Some(libc::EPERM));
+    }
+}
