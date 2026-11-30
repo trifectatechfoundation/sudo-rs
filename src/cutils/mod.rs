@@ -204,6 +204,30 @@ mod test {
     use super::{dynamic_fill, os_string_from_ptr, string_from_ptr};
 
     #[test]
+    fn pipe_ends_are_close_on_exec() {
+        use std::io::{Read, Write};
+        use std::os::fd::AsRawFd;
+
+        let [rx, tx] = super::pipe().unwrap();
+        for end in [&rx, &tx] {
+            let fd_flags =
+                super::cerr(unsafe { libc::fcntl(end.as_raw_fd(), libc::F_GETFD) }).unwrap();
+            assert_eq!(fd_flags & libc::FD_CLOEXEC, libc::FD_CLOEXEC);
+            let status_flags =
+                super::cerr(unsafe { libc::fcntl(end.as_raw_fd(), libc::F_GETFL) }).unwrap();
+            assert_eq!(status_flags & libc::O_NONBLOCK, 0);
+        }
+
+        let mut rx = std::fs::File::from(rx);
+        let mut tx = std::fs::File::from(tx);
+        tx.write_all(b"pipe").unwrap();
+        drop(tx);
+        let mut data = Vec::new();
+        rx.read_to_end(&mut data).unwrap();
+        assert_eq!(data, b"pipe");
+    }
+
+    #[test]
     fn miri_test_str_to_ptr() {
         let strp = |ptr| unsafe { string_from_ptr(ptr) };
         assert_eq!(strp(std::ptr::null()), "");
