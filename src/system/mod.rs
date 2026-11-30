@@ -184,7 +184,15 @@ pub(crate) unsafe fn fork() -> io::Result<ForkResult> {
 unsafe fn fork_for_test(child_func: impl FnOnce() -> std::convert::Infallible) -> ProcessId {
     use std::io::Write;
     use std::panic::{AssertUnwindSafe, catch_unwind};
-    use std::process::exit;
+
+    #[cfg(target_os = "macos")]
+    {
+    // We need/want to be patient for libsystem_notify's lazy one-time initialization to finish. otherwise we'll see the concurrent getpw*/getgr* test thread leaving its os_once_t locked 
+        static INIT_NOTIFY: std::sync::Once = std::sync::Once::new();
+        INIT_NOTIFY.call_once(|| {
+            let _ = Group::from_gid(GroupId::new(0));
+        });
+    }
 
     // SAFETY: Not really safe, but this is test only code.
     match unsafe { fork() }.unwrap() {
@@ -204,7 +212,7 @@ unsafe fn fork_for_test(child_func: impl FnOnce() -> std::convert::Infallible) -
             };
             let _ = writeln!(std::io::stderr(), "{s}");
 
-            exit(101);
+            _exit(101);
         }
         ForkResult::Parent(pid) => pid,
     }
@@ -1009,7 +1017,7 @@ mod tests {
         ffi::c_char,
         io::{self, Read, Write},
         os::{
-            fd::{AsFd, AsRawFd},
+            fd::{AsFd, AsRawFd, FromRawFd, OwnedFd},
             unix::net::UnixStream,
         },
         process::exit,
@@ -1192,34 +1200,131 @@ mod tests {
             == libc::FD_CLOEXEC
     }
 
-    #[test]
-    fn mark_fds_as_cloexec() {
+    fn test_mark_fds_as_cloexec(mark: impl FnOnce() -> io::Result<()>) {
+        use std::path::Path;
+
+        let cat = if Path::new("/bin/cat").exists() {
+            "/bin/cat"
+        } else {
+            "cat"
+        };
+
+        let dup_inheritable = |fd: &OwnedFd, min_fd: libc::c_int| -> OwnedFd {
+            // F_DUPFD clears FD_CLOEXEC on the returned descriptor.
+            let dup =
+                crate::cutils::cerr(unsafe { libc::fcntl(fd.as_raw_fd(), libc::F_DUPFD, min_fd) })
+                    .unwrap();
+            unsafe { OwnedFd::from_raw_fd(dup) }
+        };
+
+        // Spawn `cat`, close our write ends, and check via non-blocking read on
+        // `rx` whether *any* write end survived `exec` in the child.
+        fn is_inherited_across_exec<T>(cat: &str, rx: OwnedFd, tx_ends: T) -> bool {
+            use std::process::{Command, Stdio};
+
+            let mut child = Command::new(cat)
+                .stdin(Stdio::piped())
+                .stdout(Stdio::piped())
+                .stderr(Stdio::null())
+                .spawn()
+                .unwrap();
+
+            drop(tx_ends);
+
+            let flags =
+                crate::cutils::cerr(unsafe { libc::fcntl(rx.as_raw_fd(), libc::F_GETFL) }).unwrap();
+            crate::cutils::cerr(unsafe {
+                libc::fcntl(rx.as_raw_fd(), libc::F_SETFL, flags | libc::O_NONBLOCK)
+            })
+            .unwrap();
+
+            let inherited = match std::fs::File::from(rx).read(&mut [0]) {
+                Ok(0) => false,
+                Err(err) if err.kind() == io::ErrorKind::WouldBlock => true,
+                res => panic!("unexpected pipe read result: {res:?}"),
+            };
+
+            // Confirm `cat` stayed alive during the check and stdio survived `exec`.
+            child.stdin.take().unwrap().write_all(b"ok").unwrap();
+            let output = child.wait_with_output().unwrap();
+            assert!(output.status.success());
+            assert_eq!(output.stdout, b"ok");
+
+            inherited
+        }
+
         let child_pid = unsafe {
             fork_for_test(|| {
-                let should_close =
-                    std::fs::File::create(std::env::temp_dir().join("should_close.txt")).unwrap();
-                crate::cutils::cerr(libc::fcntl(
-                    should_close.as_fd().as_raw_fd(),
-                    libc::F_SETFD,
-                    0,
-                ))
-                .unwrap();
-                assert!(!is_cloexec(&should_close));
+                let [before_rx, before_raw_tx] = crate::cutils::pipe().unwrap();
+                let [after_rx, after_raw_tx] = crate::cutils::pipe().unwrap();
 
-                super::mark_fds_as_cloexec().unwrap();
+                // Keep headroom below the lowered soft limit for `opendir` and
+                // spawning `cat`, while placing sparse fds strictly above it.
+                let low_limit = 64.max(after_raw_tx.as_raw_fd() + 32);
+                let sparse_fd = (low_limit + 64).max(200);
 
-                assert!(is_cloexec(&should_close));
+                let mut limit = std::mem::MaybeUninit::<libc::rlimit>::uninit();
+                crate::cutils::cerr(libc::getrlimit(libc::RLIMIT_NOFILE, limit.as_mut_ptr()))
+                    .unwrap();
+                let mut limit = limit.assume_init();
+                assert!(
+                    limit.rlim_max > (sparse_fd + 1) as libc::rlim_t,
+                    "hard RLIMIT_NOFILE ({}) must exceed {}",
+                    limit.rlim_max,
+                    sparse_fd + 1
+                );
+                if limit.rlim_cur <= (sparse_fd + 1) as libc::rlim_t {
+                    limit.rlim_cur = (sparse_fd + 2) as libc::rlim_t;
+                    crate::cutils::cerr(libc::setrlimit(libc::RLIMIT_NOFILE, &limit)).unwrap();
+                }
 
+                let before_tx = dup_inheritable(&before_raw_tx, sparse_fd);
+                drop(before_raw_tx);
+                let after_sparse_tx = dup_inheritable(&after_raw_tx, sparse_fd);
+                let after_low_tx = dup_inheritable(&after_raw_tx, 3);
+                drop(after_raw_tx);
+
+                // shrink soft RLIMIT_NOFILE below `sparse_fd` to confirm marking
+                // does not stop at RLIMIT_NOFILE.
+                limit.rlim_cur = low_limit as libc::rlim_t;
+                crate::cutils::cerr(libc::setrlimit(libc::RLIMIT_NOFILE, &limit)).unwrap();
+
+                assert!(!is_cloexec(&before_tx));
+                assert!(!is_cloexec(&after_sparse_tx));
+                assert!(!is_cloexec(&after_low_tx));
+                assert!(is_inherited_across_exec(cat, before_rx, before_tx));
+
+                mark().unwrap();
+
+                assert!(is_cloexec(&after_sparse_tx));
+                assert!(is_cloexec(&after_low_tx));
                 assert!(!is_cloexec(&io::stdin()));
                 assert!(!is_cloexec(&io::stdout()));
                 assert!(!is_cloexec(&io::stderr()));
+                assert!(!is_inherited_across_exec(
+                    cat,
+                    after_rx,
+                    [after_sparse_tx, after_low_tx],
+                ));
 
-                exit(0)
+                super::_exit(0)
             })
         };
 
         let (_, status) = child_pid.wait(WaitOptions::new()).unwrap();
-        assert_eq!(status.exit_status(), Some(0));
+        assert_eq!(status.exit_status(), Some(0), "child failed: {status:?}");
+    }
+
+    #[test]
+    fn mark_fds_as_cloexec() {
+        test_mark_fds_as_cloexec(super::mark_fds_as_cloexec);
+    }
+
+    // FreeBSD uses close_range; its /dev/fd fallback only lists 0-2 without fdescfs.
+    #[cfg(not(target_os = "freebsd"))]
+    #[test]
+    fn mark_fds_as_cloexec_fallback() {
+        test_mark_fds_as_cloexec(|| super::mark_fds_as_cloexec_fallback(3));
     }
 
     #[cfg(target_os = "linux")]
