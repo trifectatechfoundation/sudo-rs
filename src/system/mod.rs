@@ -39,6 +39,9 @@ pub mod term;
 
 pub mod wait;
 
+#[cfg(target_os = "macos")]
+mod macos;
+
 #[cfg(not(any(
     target_os = "linux",
     target_os = "freebsd",
@@ -90,9 +93,18 @@ pub(crate) fn mark_fds_as_cloexec() -> io::Result<()> {
     }
 }
 
-#[cfg(any(target_os = "netbsd", target_os = "macos"))]
+#[cfg(target_os = "netbsd")]
 pub(crate) fn mark_fds_as_cloexec() -> io::Result<()> {
     mark_fds_as_cloexec_fallback(STDERR_FILENO + 1)
+}
+
+#[cfg(target_os = "macos")]
+pub(crate) fn mark_fds_as_cloexec() -> io::Result<()> {
+    let lowfd = STDERR_FILENO + 1;
+    if macos::mark_fds_as_cloexec(lowfd)? {
+        return Ok(());
+    }
+    mark_fds_as_cloexec_fallback(lowfd)
 }
 
 fn set_cloexec(fd: c_int) -> io::Result<()> {
