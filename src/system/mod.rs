@@ -95,6 +95,16 @@ pub(crate) fn mark_fds_as_cloexec() -> io::Result<()> {
     mark_fds_as_cloexec_fallback(STDERR_FILENO + 1)
 }
 
+fn set_cloexec(fd: c_int) -> io::Result<()> {
+    // SAFETY: This only sets the CLOEXEC flag for the given fd. Nothing is
+    // going to need it after exec.
+    match cerr(unsafe { libc::fcntl(fd, libc::F_SETFD, libc::FD_CLOEXEC) }) {
+        // A descriptor closed since the snapshot has nothing left to leak.
+        Err(err) if err.raw_os_error() == Some(libc::EBADF) => Ok(()),
+        res => res.map(|_| ()),
+    }
+}
+
 fn mark_fds_as_cloexec_fallback(lowfd: i32) -> io::Result<()> {
     // If the kernel doesn't support close_range or CLOSE_RANGE_CLOEXEC,
     // fallback to finding all open fds using /proc/self/fd or /dev/fd
@@ -122,11 +132,7 @@ fn mark_fds_as_cloexec_fallback(lowfd: i32) -> io::Result<()> {
         if fd < lowfd {
             continue;
         }
-        // SAFETY: This only sets the CLOEXEC flag for the given fd. Nothing is
-        // going to need it after exec.
-        unsafe {
-            cerr(libc::fcntl(fd, libc::F_SETFD, libc::FD_CLOEXEC))?;
-        }
+        set_cloexec(fd)?;
     }
 
     Ok(())
