@@ -165,19 +165,33 @@ unsafe extern "C" fn pipe2(fds: *mut c_int, flags: c_int) -> c_int {
         }
     }
 
-    // SAFETY: this is safe due to the contract on fcntl(2)
-    let setflag = |fd| unsafe {
-        let flag = cerr(libc::fcntl(fd, libc::F_GETFL))?;
-        cerr(libc::fcntl(fd, libc::F_SETFL, flag | flags))
+    let setflag = |fd| -> std::io::Result<()> {
+        // SAFETY: this is safe due to the contract on fcntl(2)
+        unsafe {
+            // O_CLOEXEC maps to the FD_CLOEXEC descriptor flag (F_SETFD); F_SETFL
+            // only accepts file status flags and silently ignores O_CLOEXEC.
+            if flags & libc::O_CLOEXEC != 0 {
+                cerr(libc::fcntl(fd, libc::F_SETFD, libc::FD_CLOEXEC))?;
+            }
+            let status_flags = flags & !libc::O_CLOEXEC;
+            if status_flags != 0 {
+                let flag = cerr(libc::fcntl(fd, libc::F_GETFL))?;
+                cerr(libc::fcntl(fd, libc::F_SETFL, flag | status_flags))?;
+            }
+        }
+        Ok(())
     };
 
     // SAFETY: the caller will have ensured fds points to two c_int's
     unsafe {
-        if setflag(*fds).is_err() || setflag(*fds.add(1)).is_err() {
+        if let Err(err) = setflag(*fds).and_then(|()| setflag(*fds.add(1))) {
             let _ = libc::close(*fds);
             let _ = libc::close(*fds.add(1));
+            if let Some(code) = err.raw_os_error() {
+                set_errno(code);
+            }
             return -1;
-        };
+        }
     }
 
     0
