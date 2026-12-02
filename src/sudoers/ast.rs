@@ -750,7 +750,7 @@ fn get_directive<'a>(
 /// ```text
 /// parameter = name [+-]?= ...
 /// ```
-impl Parse for defaults::SettingsModifier {
+impl Parse for SettingsModifier {
     fn parse(stream: &mut CharStream) -> Parsed<Self> {
         let id_pos = stream.get_pos();
 
@@ -793,7 +793,7 @@ impl Parse for defaults::SettingsModifier {
                     unrecoverable!(pos = id_pos, stream, "{name} is not a list parameter");
                 };
 
-                make(checker(mode, parse_vars(stream)?))
+                make(checker(mode, parse_vars(stream)?).into())
             };
 
         // Parse a text parameter
@@ -808,6 +808,19 @@ impl Parse for defaults::SettingsModifier {
             }
         };
 
+        // Recover from unknown settings
+        let unknown = |start, stream: &mut CharStream, name| {
+            let span = Span {
+                start,
+                end: stream.get_pos(),
+            };
+
+            make(Self(
+                Box::new(|_| {}),
+                Some((span, format!("unknown setting: '{name}'"))),
+            ))
+        };
+
         if is_syntax('!', stream)? {
             let value_pos = stream.get_pos();
             let DefaultName(name) = expect_nonterminal(stream)?;
@@ -819,15 +832,15 @@ impl Parse for defaults::SettingsModifier {
                         "'{name}' cannot be used in a boolean context"
                     );
                 } else {
-                    unrecoverable!(pos = value_pos, stream, "unknown setting: '{name}'");
+                    return unknown(value_pos, stream, name);
                 }
             };
 
-            make(modifier)
+            make(modifier.into())
         } else {
             let DefaultName(name) = try_nonterminal(stream)?;
             let Some(cfg) = defaults::set(&name) else {
-                unrecoverable!(pos = id_pos, stream, "unknown setting: '{name}'");
+                return unknown(id_pos, stream, name);
             };
 
             if is_syntax('+', stream)? {
@@ -843,7 +856,7 @@ impl Parse for defaults::SettingsModifier {
                     defaults::SettingKind::Integer(checker) => {
                         let Numeric(denotation) = expect_nonterminal(stream)?;
                         if let Some(modifier) = checker(&denotation) {
-                            make(modifier)
+                            make(modifier.into())
                         } else {
                             unrecoverable!(
                                 pos = value_pos,
@@ -855,7 +868,7 @@ impl Parse for defaults::SettingsModifier {
                     defaults::SettingKind::List(checker) => {
                         let items = parse_vars(stream)?;
 
-                        make(checker(defaults::ListMode::Set, items))
+                        make(checker(defaults::ListMode::Set, items).into())
                     }
                     defaults::SettingKind::Text(checker) => {
                         let text = text_item(stream)?;
@@ -866,7 +879,7 @@ impl Parse for defaults::SettingsModifier {
                                 "'{text}' is not a valid value for {name}"
                             );
                         };
-                        make(modifier)
+                        make(modifier.into())
                     }
                 }
             } else {
@@ -874,23 +887,15 @@ impl Parse for defaults::SettingsModifier {
                     unrecoverable!(pos = id_pos, stream, "'{name}' is not a boolean setting");
                 };
 
-                make(modifier)
+                make(modifier.into())
             }
         }
     }
 }
 
-/// Parsing a SettingsModifier with error recovery
-/// This turns Fatal errors into a successful parse of an Invalid object
-impl Parse for SettingsModifier {
-    fn parse(stream: &mut CharStream) -> Parsed<Self> {
-        match try_nonterminal(stream) {
-            Err(Status::Reject) => reject(),
-            Err(Status::Fatal(span, message)) => {
-                make(SettingsModifier(Box::new(|_| {}), Some((span, message))))
-            }
-            Ok(modifier) => make(SettingsModifier(modifier, None)),
-        }
+impl From<defaults::SettingsModifier> for SettingsModifier {
+    fn from(val: defaults::SettingsModifier) -> Self {
+        Self(val, None)
     }
 }
 
