@@ -181,7 +181,7 @@ fn auth_and_update_record_file(
     };
     let mut auth_status = determine_auth_status(
         must_authenticate,
-        context.use_session_records,
+        context.session_record,
         scope,
         &context.current_user,
         &auth_user,
@@ -213,11 +213,9 @@ fn auth_and_update_record_file(
             context.non_interactive,
             allowed_attempts,
         )?;
-        if let (Some(record_file), Some(scope), TimestampUsage::Cached) = (
-            &mut auth_status.record_file,
-            scope,
-            context.use_session_records,
-        ) {
+        if let (Some(record_file), Some(scope), TimestampUsage::Cached) =
+            (&mut auth_status.record_file, scope, context.session_record)
+        {
             match record_file.create(scope, &auth_user) {
                 Ok(_) => (),
                 Err(e) => {
@@ -236,17 +234,17 @@ fn auth_and_update_record_file(
 /// match limit and origin/target user from the context is.
 fn determine_auth_status(
     must_policy_authenticate: bool,
-    use_session_records: TimestampUsage,
+    session_record: TimestampUsage,
     record_for: Option<RecordScope>,
     current_user: &CurrentUser,
     auth_user: &AuthUser,
     prior_validity: Duration,
 ) -> AuthStatus {
     let read_session_records = matches!(
-        use_session_records,
+        session_record,
         TimestampUsage::Cached | TimestampUsage::NoUpdate
     );
-    let write_session_records = matches!(use_session_records, TimestampUsage::Cached);
+    let write_session_records = matches!(session_record, TimestampUsage::Cached);
 
     if !must_policy_authenticate {
         AuthStatus::new(false, None)
