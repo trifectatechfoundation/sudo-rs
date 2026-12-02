@@ -347,7 +347,7 @@ impl TryFrom<SudoOptions> for SudoListOptions {
     }
 }
 
-// sudo [-ABbEHnPS] [-C num] [-D directory] [-g group] [-h host] [-p prompt] [-R directory] [-T timeout] [-u user] [VAR=value] [-i | -s] [command [arg ...]]
+// sudo [-ABbEHkNnPS] [-C num] [-D directory] [-g group] [-h host] [-p prompt] [-R directory] [-T timeout] [-u user] [VAR=value] [-i | -s] [command [arg ...]]
 pub struct SudoRunOptions {
     // -A
     pub askpass: bool,
@@ -357,7 +357,7 @@ pub struct SudoRunOptions {
     pub background: bool,
     // -E
     /* ignored, part of env_var_list */
-    // -k
+    // -k and -N
     pub timestamp: TimestampUsage,
     // -n
     pub non_interactive: bool,
