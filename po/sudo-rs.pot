@@ -19,7 +19,7 @@ msgstr ""
 #. TRANSLATORS: This is a well-known quote, try to preserve it in translation.
 #: src/common/error.rs:89
 #, rust-format
-msgid "I'm sorry {user}. I'm afraid I can't do that"
+msgid "I'm sorry {user}. I'm afraid I can't do that."
 msgstr ""
 
 #: src/sudoers/entry/verbose.rs:33

@@ -97,7 +97,7 @@ fn remote_sudoers_run(should_succeed: bool) {
         false => {
             output.assert_exit_code(1);
             let error_message = format!("sudo: I'm sorry {}. I'm afraid I can't do that", user);
-            assert_eq!(output.stderr(), error_message);
+            assert_contains!(output.stderr(), error_message);
         }
     };
 }

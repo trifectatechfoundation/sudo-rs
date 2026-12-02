@@ -86,7 +86,10 @@ impl fmt::Display for Error {
             Error::GroupNotFound(g) => xlat_write!(f, "group '{group}' not found", group = g),
             Error::Authorization(u) => {
                 // TRANSLATORS: This is a well-known quote, try to preserve it in translation.
-                xlat_write!(f, "I'm sorry {user}. I'm afraid I can't do that", user = u)
+                xlat_write!(f, "I'm sorry {user}. I'm afraid I can't do that.", user = u)?;
+                // FIXME: when all translations have added the line below, consider merging these
+                writeln!(f)?;
+                xlat_write!(f, "Use 'sudo --list' to check your permissions.")
             }
             Error::InteractionRequired => xlat_write!(f, "interactive authentication is required"),
             Error::EnvironmentVar(vs) => {
