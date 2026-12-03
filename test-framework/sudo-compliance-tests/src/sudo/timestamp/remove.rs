@@ -13,14 +13,14 @@ fn is_limited_to_a_single_user() {
     let child = Command::new("sh")
         .arg("-c")
         .arg(format!(
-            "echo {PASSWORD} | sudo -S true; touch /tmp/barrier1; until [ -f /tmp/barrier2 ]; do sleep 1; done; sudo -S true && true"
+            "echo {PASSWORD} | sudo -S true; touch /tmp/barrier1; until [ -f /tmp/barrier2 ]; do sleep 0.1; done; sudo -S true && true"
         ))
         .as_user(USERNAME)
         .spawn(&env);
 
     Command::new("sh")
         .arg("-c")
-        .arg("until [ -f /tmp/barrier1 ]; do sleep 1; done; sudo -K && touch /tmp/barrier2")
+        .arg("until [ -f /tmp/barrier1 ]; do sleep 0.1; done; sudo -K && touch /tmp/barrier2")
         .as_user(second_user)
         .output(&env)
         .assert_success();
@@ -37,14 +37,14 @@ fn has_a_user_global_effect() {
     let child = Command::new("sh")
     .arg("-c")
     .arg(format!(
-        "echo {PASSWORD} | sudo -S true; touch /tmp/barrier1; until [ -f /tmp/barrier2 ]; do sleep 1; done; echo | sudo -S true && true"
+        "echo {PASSWORD} | sudo -S true; touch /tmp/barrier1; until [ -f /tmp/barrier2 ]; do sleep 0.1; done; echo | sudo -S true && true"
     ))
     .as_user(USERNAME)
     .spawn(&env);
 
     Command::new("sh")
         .arg("-c")
-        .arg("until [ -f /tmp/barrier1 ]; do sleep 1; done; sudo -K && touch /tmp/barrier2")
+        .arg("until [ -f /tmp/barrier1 ]; do sleep 0.1; done; sudo -K && touch /tmp/barrier2")
         .as_user(USERNAME)
         .output(&env)
         .assert_success();
