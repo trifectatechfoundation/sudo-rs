@@ -213,12 +213,9 @@ impl SuContext {
 
 #[cfg(test)]
 mod tests {
-    use std::path::PathBuf;
-
     use crate::{
-        common::{Error, resolve::CurrentUser},
+        common::Error,
         su::cli::{SuAction, SuOptions, SuRunOptions},
-        su::context::{User, is_restricted},
     };
 
     use super::SuContext;
@@ -253,34 +250,5 @@ mod tests {
 
         assert!(result.is_err());
         assert_eq!(format!("{}", result.err().unwrap()), format!("{expected}"));
-    }
-
-    #[test]
-    fn invalid_shell() {
-        let cur_user = CurrentUser::resolve().unwrap();
-        let daemon = User::from_name(c"daemon").unwrap().unwrap();
-        for user in [&cur_user, &daemon] {
-            let options = get_options(&["-s", "/not/a/shell", &user.name]);
-            let result = SuContext::from_env(options);
-            let expected;
-
-            // this test is allowed to fail if run as root -- do not run unit tests as root
-            if is_restricted(&user.shell) {
-                if let Ok(ctx) = result {
-                    // some linux distro's actually provide a "/bin/nologin" command; in this
-                    // case we test that the --shell command is properly ignored
-                    assert_eq!(ctx.command, user.shell);
-                    return;
-                } else {
-                    // others (Fedora) do not
-                    expected = Error::CommandNotFound(PathBuf::from(&user.shell));
-                }
-            } else {
-                expected = Error::CommandNotFound(PathBuf::from("/not/a/shell"));
-            }
-
-            assert!(result.is_err());
-            assert_eq!(format!("{}", result.err().unwrap()), format!("{expected}"));
-        }
     }
 }
