@@ -153,8 +153,11 @@ pub enum Directive {
     HostAlias(Defs<Hostname>) = HARDENED_ENUM_VALUE_1,
     CmndAlias(Defs<Command>) = HARDENED_ENUM_VALUE_2,
     RunasAlias(Defs<UserSpecifier>) = HARDENED_ENUM_VALUE_3,
-    Defaults(Vec<defaults::SettingsModifier>, ConfigScope) = HARDENED_ENUM_VALUE_4,
+    Defaults(Vec<SettingsModifier>, ConfigScope) = HARDENED_ENUM_VALUE_4,
 }
+
+/// AST object for holding a settings modifier, or an unknown setting
+pub struct SettingsModifier(pub defaults::SettingsModifier, pub Option<(Span, String)>);
 
 /// AST object for the 'context' (host, user, cmnd, runas) of a Defaults directive
 #[repr(u32)]
@@ -749,7 +752,7 @@ fn get_directive<'a>(
 /// ```text
 /// parameter = name [+-]?= ...
 /// ```
-impl Parse for defaults::SettingsModifier {
+impl Parse for SettingsModifier {
     fn parse(stream: &mut CharStream) -> Parsed<Self> {
         let id_pos = stream.get_pos();
 
@@ -792,7 +795,7 @@ impl Parse for defaults::SettingsModifier {
                     unrecoverable!(pos = id_pos, stream, "{name} is not a list parameter");
                 };
 
-                make(checker(mode, parse_vars(stream)?))
+                make(checker(mode, parse_vars(stream)?).into())
             };
 
         // Parse a text parameter
@@ -807,6 +810,19 @@ impl Parse for defaults::SettingsModifier {
             }
         };
 
+        // Recover from unknown settings
+        let unknown = |start, stream: &mut CharStream, name| {
+            let span = Span {
+                start,
+                end: stream.get_pos(),
+            };
+
+            make(Self(
+                Box::new(|_| {}),
+                Some((span, format!("unknown setting: '{name}'"))),
+            ))
+        };
+
         if is_syntax('!', stream)? {
             let value_pos = stream.get_pos();
             let DefaultName(name) = expect_nonterminal(stream)?;
@@ -818,15 +834,15 @@ impl Parse for defaults::SettingsModifier {
                         "'{name}' cannot be used in a boolean context"
                     );
                 } else {
-                    unrecoverable!(pos = value_pos, stream, "unknown setting: '{name}'");
+                    return unknown(value_pos, stream, name);
                 }
             };
 
-            make(modifier)
+            make(modifier.into())
         } else {
             let DefaultName(name) = try_nonterminal(stream)?;
             let Some(cfg) = defaults::set(&name) else {
-                unrecoverable!(pos = id_pos, stream, "unknown setting: '{name}'");
+                return unknown(id_pos, stream, name);
             };
 
             if is_syntax('+', stream)? {
@@ -842,7 +858,7 @@ impl Parse for defaults::SettingsModifier {
                     defaults::SettingKind::Integer(checker) => {
                         let Numeric(denotation) = expect_nonterminal(stream)?;
                         if let Some(modifier) = checker(&denotation) {
-                            make(modifier)
+                            make(modifier.into())
                         } else {
                             unrecoverable!(
                                 pos = value_pos,
@@ -854,7 +870,7 @@ impl Parse for defaults::SettingsModifier {
                     defaults::SettingKind::List(checker) => {
                         let items = parse_vars(stream)?;
 
-                        make(checker(defaults::ListMode::Set, items))
+                        make(checker(defaults::ListMode::Set, items).into())
                     }
                     defaults::SettingKind::Text(checker) => {
                         let text = text_item(stream)?;
@@ -865,7 +881,7 @@ impl Parse for defaults::SettingsModifier {
                                 "'{text}' is not a valid value for {name}"
                             );
                         };
-                        make(modifier)
+                        make(modifier.into())
                     }
                 }
             } else {
@@ -873,10 +889,16 @@ impl Parse for defaults::SettingsModifier {
                     unrecoverable!(pos = id_pos, stream, "'{name}' is not a boolean setting");
                 };
 
-                make(modifier)
+                make(modifier.into())
             }
         }
     }
 }
 
-impl Many for defaults::SettingsModifier {}
+impl From<defaults::SettingsModifier> for SettingsModifier {
+    fn from(val: defaults::SettingsModifier) -> Self {
+        Self(val, None)
+    }
+}
+
+impl Many for SettingsModifier {}
