@@ -171,8 +171,8 @@ If you **don't** have Todd Miller's `sudo` installed, you also have to make sure
       @include common-session-noninteractive
 
   If you don't do this, either a "fallback" PAM policy will be used or `sudo-rs` will simply refuse to run
-  since it cannot initialize PAM. On Fedora, the syntax for PAM configuration is slightly different, but the
-  correct PAM configuration files will most likely be already installed.
+  since it cannot initialize PAM. Example PAM configuration files for Debian/Ubuntu, Fedora/RHEL, and Arch Linux
+  are available in [`docs/pam.d/`](docs/pam.d/).
   On FreeBSD, you may want to put these files in `/usr/local/etc/pam.d` instead.
 
 ### Building from source

@@ -1,0 +1,6 @@
+#%PAM-1.0
+# Example /etc/pam.d/sudo configuration for Arch Linux
+
+auth       include      system-auth
+account    include      system-auth
+session    include      system-auth
