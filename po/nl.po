@@ -62,7 +62,7 @@ msgstr "groep '{group}' niet gevonden"
 #. TRANSLATORS: This is a well-known quote, try to preserve it in translation.
 #: src/common/error.rs:89
 #, rust-format
-msgid "I'm sorry {user}. I'm afraid I can't do that"
+msgid "I'm sorry {user}. I'm afraid I can't do that."
 msgstr "Het spijt me, {user}. Ik ben bang dat ik dat niet kan doen."
 
 #: src/common/error.rs:91
