@@ -315,11 +315,46 @@ pub fn canonicalize<P: AsRef<Path>>(path: P) -> io::Result<PathBuf> {
     Ok(reconstructed_path)
 }
 
+/// Normalize a path (i.e. remove internal "..") without accessing the filesystem.
+/// If ".." happen at the beginning, they are left as-is.
+/// In the future this may be replaced by std::path::Path::normalize_lexically, if
+/// it gets stabilized in a way that suits our needs.
+fn normalize_lexically(path: &Path) -> PathBuf {
+    use std::path::Component;
+    let mut buf = PathBuf::new();
+    let mut depth = 0;
+    for part in path.components() {
+        match part {
+            Component::Normal(part) => {
+                depth += 1;
+                buf.push(part);
+            }
+            Component::CurDir => continue,
+            Component::ParentDir => {
+                if depth > 0 {
+                    depth -= 1;
+                    buf.pop();
+                } else {
+                    buf.push(part);
+                }
+            }
+            Component::RootDir => {
+                depth = 0;
+                buf.clear();
+                buf.push(part);
+            }
+            Component::Prefix(_) => unreachable!(),
+        }
+    }
+
+    buf
+}
+
 /// Resolve symlinks in all the directories leading up to a file, but
 /// not the file itself; this allows us to keep symlinks as is, and will
 /// also work on non-existing files.
 pub fn canonicalize_newfile<P: AsRef<Path>>(path: P) -> io::Result<PathBuf> {
-    let path = path.as_ref();
+    let path = normalize_lexically(path.as_ref());
     let Some(parent) = path.parent() else {
         // path is "/" or a prefix
         return Ok(path.to_path_buf());
@@ -338,7 +373,7 @@ pub fn canonicalize_newfile<P: AsRef<Path>>(path: P) -> io::Result<PathBuf> {
 
 #[cfg(test)]
 mod test {
-    use super::canonicalize;
+    use super::{canonicalize, normalize_lexically};
     use std::path::Path;
 
     #[test]
@@ -372,5 +407,39 @@ mod test {
                 std::env::consts::OS
             );
         }
+    }
+
+    #[test]
+    fn normalization() {
+        assert_eq!(
+            normalize_lexically(Path::new("../../..")),
+            Path::new("../../..")
+        );
+        assert_eq!(normalize_lexically(Path::new("/..")), Path::new("/.."));
+        assert_eq!(
+            normalize_lexically(Path::new("/../..")),
+            Path::new("/../..")
+        );
+        assert_eq!(normalize_lexically(Path::new("/./..")), Path::new("/.."));
+        assert_eq!(
+            normalize_lexically(Path::new("foo/bar")),
+            Path::new("foo/bar")
+        );
+        assert_eq!(
+            normalize_lexically(Path::new("foo/./bar")),
+            Path::new("foo/bar")
+        );
+        assert_eq!(
+            normalize_lexically(Path::new("foo/../bar")),
+            Path::new("bar")
+        );
+        assert_eq!(
+            normalize_lexically(Path::new("/foo/../bar")),
+            Path::new("/bar")
+        );
+        assert_eq!(
+            normalize_lexically(Path::new("/foo/bar/..")),
+            Path::new("/foo")
+        );
     }
 }
