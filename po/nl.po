@@ -32,12 +32,11 @@ msgstr "sudo moet eigendom zijn van uid 0 en de setuid bit gezet hebben"
 #: src/common/error.rs:74
 msgid ""
 "The \"no new privileges\" flag is set, which prevents sudo from running as root.\n"
-"If sudo is running in a container, you may need to adjust the container configuration to disable "
-"the flag."
-msgstr
+"If sudo is running in a container, you may need to adjust the container configuration to disable the flag."
+msgstr ""
 "sudo kan geen root-permissies krijgen omdat \"no new privileges\" aan staat.\n"
-"Als sudo in een container draait, is het misschien nodig om deze vlag in de containerinstellingen uit te zetten "
-"en deze vlag uit te zetten."
+"Als sudo in een container draait, is het misschien nodig om deze vlag in de containerinstellingen uit te zetten en deze vlag uit "
+"te zetten."
 
 #: src/common/error.rs:80
 #, rust-format
@@ -65,49 +64,53 @@ msgstr "groep '{group}' niet gevonden"
 msgid "I'm sorry {user}. I'm afraid I can't do that."
 msgstr "Het spijt me, {user}. Ik ben bang dat ik dat niet kan doen."
 
-#: src/common/error.rs:91
+#: src/common/error.rs:92
+msgid "Use 'sudo --list' to check your permissions."
+msgstr ""
+
+#: src/common/error.rs:94
 msgid "interactive authentication is required"
 msgstr "interactieve authenticatie is vereist"
 
-#: src/common/error.rs:95
+#: src/common/error.rs:98
 msgid "you are not allowed to set the following environment variables:"
 msgstr "het is niet toegestaan de volgende omgevingsvariabelen te zetten:"
 
-#: src/common/error.rs:111
+#: src/common/error.rs:114
 #, rust-format
 msgid "cannot execute '{path}': {error}"
 msgstr "kan '{path}' niet uitvoeren: {error}"
 
-#: src/common/error.rs:116 src/pam/error.rs:226
+#: src/common/error.rs:119 src/pam/error.rs:226
 #, rust-format
 msgid "IO error: {error}"
 msgstr "Invoer/uitvoer-fout: {error}"
 
-#: src/common/error.rs:122
+#: src/common/error.rs:125
 #, rust-format
 msgid "maximum {num} incorrect authentication attempts"
 msgstr "maximum van {num} authenticatiepogingen bereikt"
 
-#: src/common/error.rs:128
+#: src/common/error.rs:131
 #, rust-format
 msgid "you are not allowed to use '--chdir {path}' with '{command}'"
 msgstr "het is niet toegestaan '--chdir {path}' te gebruiken met '{command}'"
 
-#: src/common/error.rs:136 src/common/error.rs:143 src/pam/error.rs:211
+#: src/common/error.rs:139 src/common/error.rs:146 src/pam/error.rs:211
 msgid "Unexpected null character in input"
 msgstr "Onverwachte NUL-byte in input"
 
-#: src/common/error.rs:150
+#: src/common/error.rs:153
 #, rust-format
 msgid "unable to change AppArmor profile to {profile}: {error}"
 msgstr "kan AppArmor profiel niet omzeten naar {profile}: {error}"
 
-#: src/exec/mod.rs:154
+#: src/exec/mod.rs:153
 #, rust-format
 msgid "unable to change directory to {path}: {error}"
 msgstr "kan niet naar map {path} gaan: {error}"
 
-#: src/pam/askpass.rs:55
+#: src/pam/askpass.rs:39
 #, rust-format
 msgid "Failed to run askpass program {path}: {error}"
 msgstr "Kon askpass programma {path} niet starten: {error}"
@@ -182,18 +185,15 @@ msgstr "authenticatie"
 #: src/sudo/cli/help.rs:3
 msgid ""
 "usage: sudo -h | -K | -k | -V\n"
-"usage: sudo [-ABbknS] [-p prompt] [-D directory] [-g group] [-u user] [-i | -s] [command "
-"[arg ...]]\n"
+"usage: sudo [-ABbknS] [-p prompt] [-D directory] [-g group] [-u user] [-i | -s] [command [arg ...]]\n"
 "usage: sudo -v [-ABknS] [-p prompt] [-g group] [-u user]\n"
 "usage: sudo -l [-ABknS] [-p prompt] [-U user] [-g group] [-u user] [command [arg ...]]\n"
 "usage: sudo -e [-ABknS] [-p prompt] [-D directory] [-g group] [-u user] file ..."
 msgstr ""
 "gebruik: sudo -h | -K | -k | -V\n"
-"gebruik: sudo [-ABbknS] [-p prompt] [-D map] [-g groep] [-u gebruiker] [-i | -s] [opdracht "
-"[arg ...]]\n"
+"gebruik: sudo [-ABbknS] [-p prompt] [-D map] [-g groep] [-u gebruiker] [-i | -s] [opdracht [arg ...]]\n"
 "gebruik: sudo -v [-ABknS] [-p prompt] [-g groep] [-u gebruiker]\n"
-"gebruik: sudo -l [-ABknS] [-p prompt] [-U gebruiker] [-g groep] [-u gebruiker] [opdracht "
-"[arg ...]]\n"
+"gebruik: sudo -l [-ABknS] [-p prompt] [-U gebruiker] [-g groep] [-u gebruiker] [opdracht [arg ...]]\n"
 "gebruik: sudo -e [-ABknS] [-p prompt] [-D map] [-g groep] [-u gebruiker] bestand ..."
 
 #: src/sudo/cli/help.rs:13
@@ -210,12 +210,10 @@ msgid ""
 "  -e, --edit                    edit files instead of running a command\n"
 "  -g, --group=group             run command as the specified group name or ID\n"
 "  -h, --help                    display help message and exit\n"
-"  -i, --login                   run login shell as the target user; a command may also be "
-"specified\n"
+"  -i, --login                   run login shell as the target user; a command may also be specified\n"
 "  -K, --remove-timestamp        remove timestamp file completely\n"
 "  -k, --reset-timestamp         invalidate timestamp file\n"
-"  -l, --list                    list user's privileges or check a specific command; use twice for "
-"longer format\n"
+"  -l, --list                    list user's privileges or check a specific command; use twice for longer format\n"
 "  -n, --non-interactive         non-interactive mode, no prompts are used\n"
 "  -p, --prompt=prompt           use the specified password prompt\n"
 "  -S, --stdin                   read password from standard input\n"
@@ -238,8 +236,7 @@ msgstr ""
 "  -i, --login                   open de login shell van de gebruiker\n"
 "  -K, --remove-timestamp        vergeet alle vorige authenticaties\n"
 "  -k, --reset-timestamp         vergeet een vorige authenticatie\n"
-"  -l, --list                    toon de rechten van de gebruiker; tweemaal geeft een uitgebreider "
-"formaat\n"
+"  -l, --list                    toon de rechten van de gebruiker; tweemaal geeft een uitgebreider formaat\n"
 "  -n, --non-interactive         non-interactieve modus, zonder prompts\n"
 "  -p, --prompt=prompt           gebruik de gegeven wachtwoordprompt\n"
 "  -S, --stdin                   lees het wachtwoord van standaardinvoer\n"
@@ -290,8 +287,8 @@ msgstr ""
 "  -V, --version                 geef versie-informatie weer\n"
 "  --                            stop met het verwerken van opties"
 
-#: src/sudo/cli/mod.rs:153 src/sudo/cli/mod.rs:218 src/sudo/cli/mod.rs:290 src/sudo/cli/mod.rs:379
-#: src/sudo/cli/mod.rs:392 src/sudo/cli/mod.rs:823
+#: src/sudo/cli/mod.rs:153 src/sudo/cli/mod.rs:218 src/sudo/cli/mod.rs:290 src/sudo/cli/mod.rs:379 src/sudo/cli/mod.rs:392
+#: src/sudo/cli/mod.rs:823
 #, rust-format
 msgid "{context} cannot be used together with {option}"
 msgstr "{context} en {option} kunnen niet tegelijkertijd gebruikt worden"
@@ -334,11 +331,11 @@ msgstr "ongeldige optie '='"
 
 #: src/sudo/cli/mod.rs:632
 msgid ""
-"expected one of these actions: --help, --version, --remove-timestamp, --validate, --list, --edit, "
-"--login, --shell, a command as a positional argument, --reset-timestamp"
+"expected one of these actions: --help, --version, --remove-timestamp, --validate, --list, --edit, --login, --shell, a command as "
+"a positional argument, --reset-timestamp"
 msgstr ""
-"gebruik een van deze acties: --help, --version, --remove-timestamp, --validate, --list, --edit, --"
-"login, --shell, een opdracht, --reset-timestamp"
+"gebruik een van deze acties: --help, --version, --remove-timestamp, --validate, --list, --edit, --login, --shell, een opdracht, --"
+"reset-timestamp"
 
 #: src/sudo/cli/mod.rs:672
 #, rust-format
@@ -353,11 +350,11 @@ msgstr "ongeldige optie"
 msgid "sudoedit doesn't need to be run via sudo"
 msgstr "sudoedit hoeft niet via sudo aangeroepen te worden"
 
-#: src/sudo/cli/mod.rs:875
+#: src/sudo/cli/mod.rs:878
 msgid "command"
 msgstr "opdracht"
 
-#: src/sudo/cli/mod.rs:876
+#: src/sudo/cli/mod.rs:879
 msgid "environment variable"
 msgstr "omgevingsvariabele"
 
@@ -401,57 +398,57 @@ msgstr "kan tijdelijke map {path} niet verwijderen: {error}"
 msgid "{error}"
 msgstr ""
 
-#: src/sudo/edit.rs:217
+#: src/sudo/edit.rs:215
 #, rust-format
 msgid "failed to create temporary directory: {error}"
 msgstr "kan geen tijdelijke map maken: {error}"
 
-#: src/sudo/edit.rs:225
+#: src/sudo/edit.rs:223
 #, rust-format
 msgid "failed to create temporary directory {path}: {error}"
 msgstr "kan tijdelijke map {path} niet aanmaken: {error}"
 
-#: src/sudo/edit.rs:239
+#: src/sudo/edit.rs:237
 #, rust-format
 msgid "failed to create temporary file {path}: {error}"
 msgstr "kan tijdelijk bestand {path} niet aanmaken: {error}"
 
-#: src/sudo/edit.rs:248
+#: src/sudo/edit.rs:246
 #, rust-format
 msgid "failed to write to temporary file {path}: {error}"
 msgstr "kan tijdelijk bestand {path} niet schrijven: {error}"
 
-#: src/sudo/edit.rs:268
+#: src/sudo/edit.rs:266
 #, rust-format
 msgid "failed to run editor {path}: {error}"
 msgstr "kan editor {path} niet starten: {error}"
 
-#: src/sudo/edit.rs:289
+#: src/sudo/edit.rs:287
 #, rust-format
 msgid "failed to read from temporary file {path}: {error}"
 msgstr "kan tijdelijk bestand {path} niet lezen: {error}"
 
-#: src/sudo/edit.rs:298
+#: src/sudo/edit.rs:296
 #, rust-format
 msgid "failed to remove temporary file {path}: {error}"
 msgstr "kan tijdelijk bestand {path} niet verwijderen: {error}"
 
 #. TRANSLATORS: the initial letters of 'yes' and 'no' responses, in that order
-#: src/sudo/edit.rs:307
+#: src/sudo/edit.rs:305
 msgid "yn"
 msgstr "jn"
 
-#: src/sudo/edit.rs:311
+#: src/sudo/edit.rs:309
 #, rust-format
 msgid "sudoedit: truncate {path} to zero? (y/n) [n] "
 msgstr "sudoedit: {path} leegmaken? (j/n) [n] "
 
-#: src/sudo/edit.rs:324
+#: src/sudo/edit.rs:322
 #, rust-format
 msgid "not overwriting {path}"
 msgstr "{path} wordt niet overschreven"
 
-#: src/sudo/edit.rs:328 src/sudo/edit.rs:337
+#: src/sudo/edit.rs:326 src/sudo/edit.rs:335
 #, rust-format
 msgid "failed to write data to parent: {error}"
 msgstr "kon geen data schrijven naar het ouderproces: {error}"
@@ -460,7 +457,7 @@ msgstr "kon geen data schrijven naar het ouderproces: {error}"
 msgid "Authentication failed, try again."
 msgstr "Authenticatie mislukt, probeer opnieuw."
 
-#: src/sudo/pipeline.rs:30
+#: src/sudo/pipeline.rs:33
 #, rust-format
 msgid ""
 "sudoers file not found: {path}\n"
@@ -473,7 +470,7 @@ msgid ""
 "For more information, see the sudo-rs documentation."
 msgstr "sudoersbestand niet gevonden op {path}"
 
-#: src/sudo/pipeline.rs:41
+#: src/sudo/pipeline.rs:44
 #, rust-format
 msgid "invalid configuration: {error}"
 msgstr "configuratiefout: {error}"
@@ -534,38 +531,38 @@ msgstr "Opties"
 msgid "Cwd"
 msgstr "Cwd"
 
-#: src/system/audit.rs:155
+#: src/system/audit.rs:210
 #, rust-format
 msgid "{path} must be owned by root"
 msgstr "{path} moet eigendom zijn van root"
 
-#: src/system/audit.rs:160
+#: src/system/audit.rs:215
 #, rust-format
 msgid "{path} cannot be group-writable"
 msgstr "{path} mag geen schrijfrechten aan de groep toekennen"
 
-#: src/system/audit.rs:165
+#: src/system/audit.rs:220
 #, rust-format
 msgid "{path} cannot be world-writable"
 msgstr "{path} mag geen universele schrijfrechten toekennen"
 
-#: src/system/audit.rs:206
+#: src/system/audit.rs:257 src/system/audit.rs:303
 #, rust-format
 msgid "{path} has no valid parent directory"
 msgstr "{path} bevindt zich niet in een geldige map"
 
-#: src/system/audit.rs:285
+#: src/system/audit.rs:392
 msgid "invalid path"
 msgstr "pad ongeldig"
 
-#: src/system/audit.rs:293
+#: src/system/audit.rs:400
 msgid "path must be absolute"
 msgstr "pad moet absoluut zijn"
 
-#: src/system/audit.rs:305 src/system/audit.rs:329
+#: src/system/audit.rs:412 src/system/audit.rs:436
 msgid "cannot open a file in a path writable by the user"
 msgstr "kan geen bestand openen in een pad waarop de gebruiker schrijfrechten heeft"
 
-#: src/system/audit.rs:347
+#: src/system/audit.rs:454
 msgid "error in provided path"
 msgstr "fout in het opgegeven pad"

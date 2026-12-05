@@ -5,8 +5,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: sudo-rs 0.2.13\n"
-"Report-Msgid-Bugs-To: https://github.com/trifectatechfoundation/sudo-rs/"
-"issues\n"
+"Report-Msgid-Bugs-To: https://github.com/trifectatechfoundation/sudo-rs/issues\n"
 "POT-Creation-Date: 2026-10-03 17:30+0100\n"
 "PO-Revision-Date: 2026-11-01 12:00+0100\n"
 "Last-Translator: Savinien <savinien.petitjean@gmail.com>\n"
@@ -16,47 +15,108 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+#: src/common/error.rs:52
+#, rust-format
+msgid "Sorry, user {user} is not allowed to execute '{command}' as {other_user} on {hostname}."
+msgstr "Désolé, l’utilisateur {user} n’est pas autorisé à exécuter « {command} » en tant que {other_user} sur {hostname}."
+
+#: src/common/error.rs:61
+#, rust-format
+msgid "Sorry, user {user} may not run {command} on {hostname}."
+msgstr "Désolé, l’utilisateur {user} n’est pas autorisé à exécuter {command} sur {hostname}."
+
+#: src/common/error.rs:69
+msgid "sudo must be owned by uid 0 and have the setuid bit set"
+msgstr "sudo doit appartenir à l’UID 0 et avoir le bit setuid activé"
+
+#: src/common/error.rs:74
+msgid ""
+"The \"no new privileges\" flag is set, which prevents sudo from running as root.\n"
+"If sudo is running in a container, you may need to adjust the container configuration to disable the flag."
+msgstr ""
+"L’attribut « no new privileges » est activé, ce qui empêche sudo de s’exécuter en tant que root.\n"
+"Si sudo s’exécute dans un conteneur, vous devrez peut-être modifier la configuration du conteneur pour désactiver cet attribut."
+
+#: src/common/error.rs:80
+#, rust-format
+msgid "'{path}': command not found"
+msgstr "« {path} » : commande introuvable"
+
+#: src/common/error.rs:83
+#, rust-format
+msgid "'{path}': invalid command"
+msgstr "« {path} » : commande non valide"
+
+#: src/common/error.rs:85
+#, rust-format
+msgid "user '{user}' not found"
+msgstr "utilisateur « {user} » introuvable"
+
+#: src/common/error.rs:86
+#, rust-format
+msgid "group '{group}' not found"
+msgstr "groupe « {group} » introuvable"
+
 #. TRANSLATORS: This is a well-known quote, try to preserve it in translation.
 #: src/common/error.rs:89
 #, rust-format
 msgid "I'm sorry {user}. I'm afraid I can't do that."
 msgstr "Je regrette, {user}. Cela m’est malheureusement impossible."
 
-#: src/sudoers/entry/verbose.rs:33
-msgid "Commands:"
-msgstr "Commandes:"
+#: src/common/error.rs:92
+msgid "Use 'sudo --list' to check your permissions."
+msgstr ""
 
-#: src/sudoers/entry/verbose.rs:46
-msgid "Sudoers entry:"
-msgstr "Entrée sudoers:"
+#: src/common/error.rs:94
+msgid "interactive authentication is required"
+msgstr "une authentification interactive est nécessaire"
 
-#. TRANSLATORS: This is sudo-specific jargon.
-#: src/sudoers/entry/verbose.rs:54
-msgid "RunAsUsers"
-msgstr "Utilisateurs RunAs"
+#: src/common/error.rs:98
+msgid "you are not allowed to set the following environment variables:"
+msgstr "vous n’êtes pas autorisé à définir les variables d’environnement suivantes :"
 
-#. TRANSLATORS: This is sudo-specific jargon.
-#: src/sudoers/entry/verbose.rs:64
-msgid "RunAsGroups"
-msgstr "Groupes RunAs"
+#: src/common/error.rs:114
+#, rust-format
+msgid "cannot execute '{path}': {error}"
+msgstr "impossible d’exécuter « {path} » : {error}"
 
-#: src/sudoers/entry/verbose.rs:70
-msgid "Options"
-msgstr "Options"
+#: src/common/error.rs:119 src/pam/error.rs:226
+#, rust-format
+msgid "IO error: {error}"
+msgstr "Erreur d’entrée/sortie : {error}"
 
-#. TRANSLATORS: This is sudo-specific jargon.
-#: src/sudoers/entry/verbose.rs:79
-msgid "Cwd"
-msgstr "Cwd"
+#: src/common/error.rs:125
+#, rust-format
+msgid "maximum {num} incorrect authentication attempts"
+msgstr "nombre maximal de tentatives d’authentification atteint ({num} échecs)"
 
-#: src/pam/askpass.rs:53
+#: src/common/error.rs:131
+#, rust-format
+msgid "you are not allowed to use '--chdir {path}' with '{command}'"
+msgstr "vous n’êtes pas autorisé à utiliser « --chdir {path} » avec « {command} »"
+
+#: src/common/error.rs:139 src/common/error.rs:146 src/pam/error.rs:211
+msgid "Unexpected null character in input"
+msgstr "Caractère nul inattendu dans la saisie"
+
+#: src/common/error.rs:153
+#, rust-format
+msgid "unable to change AppArmor profile to {profile}: {error}"
+msgstr "impossible de basculer vers le profil AppArmor {profile} : {error}"
+
+#: src/exec/mod.rs:153
+#, rust-format
+msgid "unable to change directory to {path}: {error}"
+msgstr "impossible de se placer dans le répertoire {path} : {error}"
+
+#: src/pam/askpass.rs:39
 #, rust-format
 msgid "Failed to run askpass program {path}: {error}"
 msgstr "Impossible d’exécuter le programme askpass {path} : {error}"
 
-#: src/pam/error.rs:211 src/common/error.rs:136 src/common/error.rs:143
-msgid "Unexpected null character in input"
-msgstr "Caractère nul inattendu dans la saisie"
+#: src/pam/converse.rs:153
+msgid "input needed"
+msgstr "saisie requise"
 
 #: src/pam/error.rs:212
 msgid "Could not read input data as UTF-8 string"
@@ -68,9 +128,7 @@ msgstr "Échec de la validation du compte. Votre compte est-il verrouillé ?"
 
 #: src/pam/error.rs:219
 msgid "Account or password is expired, reset your password and try again"
-msgstr ""
-"Le compte ou le mot de passe a expiré, réinitialisez votre mot de passe puis "
-"réessayez"
+msgstr "Le compte ou le mot de passe a expiré, réinitialisez votre mot de passe puis réessayez"
 
 #: src/pam/error.rs:223
 msgid "Password expired, contact your system administrator"
@@ -80,11 +138,6 @@ msgstr "Mot de passe expiré, contactez votre administrateur système"
 #, rust-format
 msgid "PAM error: {error}"
 msgstr "Erreur PAM : {error}"
-
-#: src/pam/error.rs:226 src/common/error.rs:116
-#, rust-format
-msgid "IO error: {error}"
-msgstr "Erreur d’entrée/sortie : {error}"
 
 #: src/pam/error.rs:227
 msgid "A terminal is required to authenticate"
@@ -113,9 +166,7 @@ msgstr "délai d’attente dépassé"
 #: src/pam/error.rs:245
 #, rust-format
 msgid "Sorry, user {user} is not allowed to authenticate as {other_user}."
-msgstr ""
-"Désolé, l’utilisateur {user} n’est pas autorisé à s’authentifier en tant que "
-"{other_user}."
+msgstr "Désolé, l’utilisateur {user} n’est pas autorisé à s’authentifier en tant que {other_user}."
 
 #: src/pam/error.rs:251
 msgid "No askpass program specified in SUDO_ASKPASS"
@@ -130,127 +181,200 @@ msgstr "Le chemin du programme askpass « {path} » n’est pas absolu"
 msgid "authenticate"
 msgstr "authentification"
 
-#: src/pam/converse.rs:153
-msgid "input needed"
-msgstr "saisie requise"
-
-#: src/system/audit.rs:181
-#, rust-format
-msgid "{path} must be owned by root"
-msgstr "{path} doit appartenir à root"
-
-#: src/system/audit.rs:186
-#, rust-format
-msgid "{path} cannot be group-writable"
-msgstr "{path} ne doit pas être accessible en écriture par le groupe"
-
-#: src/system/audit.rs:191
-#, rust-format
-msgid "{path} cannot be world-writable"
-msgstr "{path} ne doit pas être accessible en écriture par tout le monde"
-
-#: src/system/audit.rs:228 src/system/audit.rs:253
-#, rust-format
-msgid "{path} has no valid parent directory"
-msgstr "{path} n’a pas de répertoire parent valide"
-
-#: src/system/audit.rs:331
-msgid "invalid path"
-msgstr "chemin non valide"
-
-#: src/system/audit.rs:339
-msgid "path must be absolute"
-msgstr "le chemin doit être absolu"
-
-#: src/system/audit.rs:351 src/system/audit.rs:375
-msgid "cannot open a file in a path writable by the user"
-msgstr ""
-"impossible d’ouvrir un fichier situé dans un chemin accessible en écriture "
-"par l’utilisateur"
-
-#: src/system/audit.rs:393
-msgid "error in provided path"
-msgstr "erreur dans le chemin fourni"
-
-#: src/common/error.rs:52
-#, rust-format
+#: src/sudo/cli/help.rs:3
 msgid ""
-"Sorry, user {user} is not allowed to execute '{command}' as {other_user} on "
-"{hostname}."
+"usage: sudo -h | -K | -k | -V\n"
+"usage: sudo [-ABbknS] [-p prompt] [-D directory] [-g group] [-u user] [-i | -s] [command [arg ...]]\n"
+"usage: sudo -v [-ABknS] [-p prompt] [-g group] [-u user]\n"
+"usage: sudo -l [-ABknS] [-p prompt] [-U user] [-g group] [-u user] [command [arg ...]]\n"
+"usage: sudo -e [-ABknS] [-p prompt] [-D directory] [-g group] [-u user] file ..."
 msgstr ""
-"Désolé, l’utilisateur {user} n’est pas autorisé à exécuter « {command} » en "
-"tant que {other_user} sur {hostname}."
+"utilisation : sudo -h | -K | -k | -V\n"
+"utilisation : sudo [-ABbknS] [-p invite] [-D répertoire] [-g groupe] [-u utilisateur] [-i | -s] [commande [arg ...]]\n"
+"utilisation : sudo -v [-ABknS] [-p invite] [-g groupe] [-u utilisateur]\n"
+"utilisation : sudo -l [-ABknS] [-p invite] [-U utilisateur] [-g groupe] [-u utilisateur] [commande [arg ...]]\n"
+"utilisation : sudo -e [-ABknS] [-p invite] [-D répertoire] [-g groupe] [-u utilisateur] fichier ..."
 
-#: src/common/error.rs:61
-#, rust-format
-msgid "Sorry, user {user} may not run {command} on {hostname}."
+#: src/sudo/cli/help.rs:13
+msgid "sudo - run commands as another user"
+msgstr "sudo - exécuter des commandes sous l’identité d’un autre utilisateur"
+
+#: src/sudo/cli/help.rs:17
+msgid ""
+"Options:\n"
+"  -A, --askpass                 use a helper program for password prompting\n"
+"  -b, --background              run command in the background\n"
+"  -B, --bell                    ring bell when prompting\n"
+"  -D, --chdir=directory         change the working directory before running command\n"
+"  -e, --edit                    edit files instead of running a command\n"
+"  -g, --group=group             run command as the specified group name or ID\n"
+"  -h, --help                    display help message and exit\n"
+"  -i, --login                   run login shell as the target user; a command may also be specified\n"
+"  -K, --remove-timestamp        remove timestamp file completely\n"
+"  -k, --reset-timestamp         invalidate timestamp file\n"
+"  -l, --list                    list user's privileges or check a specific command; use twice for longer format\n"
+"  -n, --non-interactive         non-interactive mode, no prompts are used\n"
+"  -p, --prompt=prompt           use the specified password prompt\n"
+"  -S, --stdin                   read password from standard input\n"
+"  -s, --shell                   run shell as the target user; a command may also be specified\n"
+"  -U, --other-user=user         in list mode, display privileges for user\n"
+"  -u, --user=user               run command (or edit file) as specified user name or ID\n"
+"  -V, --version                 display version information and exit\n"
+"  -v, --validate                update user's timestamp without running a command\n"
+"      --preserve-env=list       preserve specific environment variables\n"
+"  --                            stop processing command line arguments"
 msgstr ""
-"Désolé, l’utilisateur {user} n’est pas autorisé à exécuter {command} sur "
-"{hostname}."
+"Options :\n"
+"  -A, --askpass                 utiliser un programme auxiliaire pour demander\n"
+"                                le mot de passe\n"
+"  -b, --background              exécuter la commande en arrière-plan\n"
+"  -B, --bell                    émettre un bip lors de la demande de saisie\n"
+"  -D, --chdir=répertoire        changer de répertoire de travail avant\n"
+"                                d’exécuter la commande\n"
+"  -e, --edit                    modifier des fichiers au lieu d’exécuter\n"
+"                                une commande\n"
+"  -g, --group=groupe            exécuter la commande avec le groupe indiqué\n"
+"                                (nom ou GID)\n"
+"  -h, --help                    afficher l’aide et quitter\n"
+"  -i, --login                   lancer un shell de connexion en tant\n"
+"                                qu’utilisateur cible ; une commande peut\n"
+"                                aussi être indiquée\n"
+"  -K, --remove-timestamp        supprimer complètement le fichier d’horodatage\n"
+"  -k, --reset-timestamp         invalider le fichier d’horodatage\n"
+"  -l, --list                    lister les privilèges de l’utilisateur ou\n"
+"                                vérifier une commande précise ; à utiliser\n"
+"                                deux fois pour un affichage détaillé\n"
+"  -n, --non-interactive         mode non interactif, aucune question n’est posée\n"
+"  -p, --prompt=invite           utiliser l’invite de mot de passe indiquée\n"
+"  -S, --stdin                   lire le mot de passe depuis l’entrée standard\n"
+"  -s, --shell                   lancer un shell en tant qu’utilisateur cible ;\n"
+"                                une commande peut aussi être indiquée\n"
+"  -U, --other-user=utilisateur  en mode liste, afficher les privilèges de\n"
+"                                l’utilisateur indiqué\n"
+"  -u, --user=utilisateur        exécuter la commande (ou modifier le fichier)\n"
+"                                sous l’identité de l’utilisateur indiqué\n"
+"                                (nom ou UID)\n"
+"  -V, --version                 afficher les informations de version et quitter\n"
+"  -v, --validate                renouveler l’horodatage de l’utilisateur sans\n"
+"                                exécuter de commande\n"
+"      --preserve-env=liste      préserver les variables d’environnement\n"
+"                                indiquées\n"
+"  --                            arrêter l’analyse des arguments de la ligne\n"
+"                                de commande"
 
-#: src/common/error.rs:69
-msgid "sudo must be owned by uid 0 and have the setuid bit set"
-msgstr "sudo doit appartenir à l’UID 0 et avoir le bit setuid activé"
-
-#: src/common/error.rs:80
-#, rust-format
-msgid "'{path}': command not found"
-msgstr "« {path} » : commande introuvable"
-
-#: src/common/error.rs:83
-#, rust-format
-msgid "'{path}': invalid command"
-msgstr "« {path} » : commande non valide"
-
-#: src/common/error.rs:85
-#, rust-format
-msgid "user '{user}' not found"
-msgstr "utilisateur « {user} » introuvable"
-
-#: src/common/error.rs:86
-#, rust-format
-msgid "group '{group}' not found"
-msgstr "groupe « {group} » introuvable"
-
-#: src/common/error.rs:91
-msgid "interactive authentication is required"
-msgstr "une authentification interactive est nécessaire"
-
-#: src/common/error.rs:95
-msgid "you are not allowed to set the following environment variables:"
+#: src/sudo/cli/help_edit.rs:3
+msgid ""
+"usage: sudoedit -h | -V\n"
+"usage: sudoedit [-BknS] [-p prompt] [-g group] [-u user] file ..."
 msgstr ""
-"vous n’êtes pas autorisé à définir les variables d’environnement suivantes :"
+"utilisation : sudoedit -h | -V\n"
+"utilisation : sudoedit [-BknS] [-p invite] [-g groupe] [-u utilisateur] fichier ..."
 
-#: src/common/error.rs:111
-#, rust-format
-msgid "cannot execute '{path}': {error}"
-msgstr "impossible d’exécuter « {path} » : {error}"
+#: src/sudo/cli/help_edit.rs:10
+msgid "sudoedit - edit files as another user"
+msgstr "sudoedit - modifier des fichiers sous l’identité d’un autre utilisateur"
 
-#: src/common/error.rs:122
-#, rust-format
-msgid "maximum {num} incorrect authentication attempts"
+#: src/sudo/cli/help_edit.rs:15
+msgid ""
+"Options:\n"
+"  -B, --bell                    ring bell when prompting\n"
+"  -g, --group=group             run command as the specified group name or ID\n"
+"  -h, --help                    display help message and exit\n"
+"  -k, --reset-timestamp         invalidate timestamp file\n"
+"  -n, --non-interactive         non-interactive mode, no prompts are used\n"
+"  -p, --prompt=prompt           use the specified password prompt\n"
+"  -S, --stdin                   read password from standard input\n"
+"  -u, --user=user               run command (or edit file) as specified user\n"
+"                                name or ID\n"
+"  -V, --version                 display version information and exit\n"
+"  --                            stop processing command line arguments"
 msgstr ""
-"nombre maximal de tentatives d’authentification atteint ({num} échecs)"
+"Options :\n"
+"  -B, --bell                    émettre un bip lors de la demande de saisie\n"
+"  -g, --group=groupe            exécuter la commande avec le groupe indiqué\n"
+"                                (nom ou GID)\n"
+"  -h, --help                    afficher l’aide et quitter\n"
+"  -k, --reset-timestamp         invalider le fichier d’horodatage\n"
+"  -n, --non-interactive         mode non interactif, aucune question n’est posée\n"
+"  -p, --prompt=invite           utiliser l’invite de mot de passe indiquée\n"
+"  -S, --stdin                   lire le mot de passe depuis l’entrée standard\n"
+"  -u, --user=utilisateur        exécuter la commande (ou modifier le fichier)\n"
+"                                sous l’identité de l’utilisateur indiqué\n"
+"                                (nom ou UID)\n"
+"  -V, --version                 afficher les informations de version et quitter\n"
+"  --                            arrêter l’analyse des arguments de la ligne\n"
+"                                de commande"
 
-#: src/common/error.rs:128
+#: src/sudo/cli/mod.rs:153 src/sudo/cli/mod.rs:218 src/sudo/cli/mod.rs:290 src/sudo/cli/mod.rs:379 src/sudo/cli/mod.rs:392
+#: src/sudo/cli/mod.rs:823
 #, rust-format
-msgid "you are not allowed to use '--chdir {path}' with '{command}'"
+msgid "{context} cannot be used together with {option}"
+msgstr "{context} et {option} sont incompatibles"
+
+#: src/sudo/cli/mod.rs:227
+msgid "must specify at least one file path"
+msgstr "au moins un chemin de fichier doit être indiqué"
+
+#: src/sudo/cli/mod.rs:302
+#, rust-format
+msgid "'{option}' flag must be accompanied by a command"
+msgstr "l’option « {option} » doit être accompagnée d’une commande"
+
+#: src/sudo/cli/mod.rs:388
+msgid "command (positional argument)"
+msgstr "commande (argument positionnel)"
+
+#: src/sudo/cli/mod.rs:403
+msgid "expected one of: --login, --shell, a command as a positional argument"
+msgstr "l’un des éléments suivants est attendu : --login, --shell ou une commande en argument positionnel"
+
+#: src/sudo/cli/mod.rs:505
+#, rust-format
+msgid "argument '{arg}' is not valid UTF-8"
+msgstr "l’argument « {arg} » n’est pas une chaîne UTF-8 valide"
+
+#: src/sudo/cli/mod.rs:544
+#, rust-format
+msgid "'{option}' does not take any arguments"
+msgstr "« {option} » n’accepte aucun argument"
+
+#: src/sudo/cli/mod.rs:556 src/sudo/cli/mod.rs:589
+#, rust-format
+msgid "'{option}' expects an argument"
+msgstr "« {option} » nécessite un argument"
+
+#: src/sudo/cli/mod.rs:577
+msgid "invalid option '='"
+msgstr "option « = » non valide"
+
+#: src/sudo/cli/mod.rs:632
+msgid ""
+"expected one of these actions: --help, --version, --remove-timestamp, --validate, --list, --edit, --login, --shell, a command as "
+"a positional argument, --reset-timestamp"
 msgstr ""
-"vous n’êtes pas autorisé à utiliser « --chdir {path} » avec « {command} »"
+"l’une des actions suivantes est attendue : --help, --version, --remove-timestamp, --validate, --list, --edit, --login, --shell, "
+"une commande en argument positionnel, --reset-timestamp"
 
-#: src/common/error.rs:150
+#: src/sudo/cli/mod.rs:672
 #, rust-format
-msgid "unable to change AppArmor profile to {profile}: {error}"
-msgstr "impossible de basculer vers le profil AppArmor {profile} : {error}"
+msgid "preserving the entire environment is not supported, '{flag}' is ignored"
+msgstr "la préservation de l’environnement complet n’est pas prise en charge, « {flag} » est ignoré"
 
-#: src/sudo/pam.rs:127
-msgid "Authentication failed, try again."
-msgstr "Échec de l’authentification, veuillez réessayer."
+#: src/sudo/cli/mod.rs:716 src/sudo/cli/mod.rs:745
+msgid "invalid option provided"
+msgstr "une option non valide a été fournie"
 
-#: src/exec/mod.rs:154
-#, rust-format
-msgid "unable to change directory to {path}: {error}"
-msgstr "impossible de se placer dans le répertoire {path} : {error}"
+#: src/sudo/cli/mod.rs:763
+msgid "sudoedit doesn't need to be run via sudo"
+msgstr "sudoedit n’a pas besoin d’être lancé via sudo"
+
+#: src/sudo/cli/mod.rs:878
+msgid "command"
+msgstr "commande"
+
+#: src/sudo/cli/mod.rs:879
+msgid "environment variable"
+msgstr "variable d’environnement"
 
 #: src/sudo/edit.rs:47
 #, rust-format
@@ -347,6 +471,36 @@ msgstr "{path} n’a pas été écrasé"
 msgid "failed to write data to parent: {error}"
 msgstr "impossible de transmettre les données au processus parent : {error}"
 
+#: src/sudo/pam.rs:127
+msgid "Authentication failed, try again."
+msgstr "Échec de l’authentification, veuillez réessayer."
+
+#: src/sudo/pipeline.rs:33
+#, rust-format
+msgid ""
+"sudoers file not found: {path}\n"
+"\n"
+"The sudoers file is required for sudo-rs to function. Please ensure:\n"
+"- The file exists at the expected location\n"
+"- You have the necessary permissions to read it\n"
+"- If setting up sudo-rs for the first time, create a sudoers file with appropriate permissions\n"
+"\n"
+"For more information, see the sudo-rs documentation."
+msgstr ""
+"fichier sudoers introuvable : {path}\n"
+"\n"
+"Le fichier sudoers est indispensable au fonctionnement de sudo-rs. Vérifiez que :\n"
+"- le fichier se trouve bien à l’emplacement attendu ;\n"
+"- vous disposez des droits nécessaires pour le lire ;\n"
+"- si vous installez sudo-rs pour la première fois, vous avez créé un fichier sudoers avec les permissions adéquates.\n"
+"\n"
+"Pour plus d’informations, consultez la documentation de sudo-rs."
+
+#: src/sudo/pipeline.rs:44
+#, rust-format
+msgid "invalid configuration: {error}"
+msgstr "configuration non valide : {error}"
+
 #: src/sudo/pipeline/edit.rs:33
 #, rust-format
 msgid "{path}: editing symbolic links is not permitted"
@@ -369,268 +523,72 @@ msgstr "veuillez corriger ces problèmes puis réessayer"
 #: src/sudo/pipeline/list.rs:48
 #, rust-format
 msgid "User {user} may run the following commands on {hostname}:"
-msgstr ""
-"L’utilisateur {user} peut exécuter les commandes suivantes sur {hostname} :"
+msgstr "L’utilisateur {user} peut exécuter les commandes suivantes sur {hostname} :"
 
 #: src/sudo/pipeline/list.rs:63
 #, rust-format
 msgid "User {user} is not allowed to run sudo on {hostname}."
 msgstr "L’utilisateur {user} n’est pas autorisé à exécuter sudo sur {hostname}."
 
-#: src/sudo/cli/help_edit.rs:3
-msgid ""
-"usage: sudoedit -h | -V\n"
-"usage: sudoedit [-BknS] [-p prompt] [-g group] [-u user] file ..."
-msgstr ""
-"utilisation : sudoedit -h | -V\n"
-"utilisation : sudoedit [-BknS] [-p invite] [-g groupe] [-u utilisateur] "
-"fichier ..."
+#: src/sudoers/entry/verbose.rs:33
+msgid "Commands:"
+msgstr "Commandes:"
 
-#: src/sudo/cli/help_edit.rs:10
-msgid "sudoedit - edit files as another user"
-msgstr "sudoedit - modifier des fichiers sous l’identité d’un autre utilisateur"
+#: src/sudoers/entry/verbose.rs:46
+msgid "Sudoers entry:"
+msgstr "Entrée sudoers:"
 
-#: src/sudo/cli/help_edit.rs:15
-msgid ""
-"Options:\n"
-"  -B, --bell                    ring bell when prompting\n"
-"  -g, --group=group             run command as the specified group name or "
-"ID\n"
-"  -h, --help                    display help message and exit\n"
-"  -k, --reset-timestamp         invalidate timestamp file\n"
-"  -n, --non-interactive         non-interactive mode, no prompts are used\n"
-"  -p, --prompt=prompt           use the specified password prompt\n"
-"  -S, --stdin                   read password from standard input\n"
-"  -u, --user=user               run command (or edit file) as specified "
-"user\n"
-"                                name or ID\n"
-"  -V, --version                 display version information and exit\n"
-"  --                            stop processing command line arguments"
-msgstr ""
-"Options :\n"
-"  -B, --bell                    émettre un bip lors de la demande de saisie\n"
-"  -g, --group=groupe            exécuter la commande avec le groupe indiqué\n"
-"                                (nom ou GID)\n"
-"  -h, --help                    afficher l’aide et quitter\n"
-"  -k, --reset-timestamp         invalider le fichier d’horodatage\n"
-"  -n, --non-interactive         mode non interactif, aucune question n’est posée\n"
-"  -p, --prompt=invite           utiliser l’invite de mot de passe indiquée\n"
-"  -S, --stdin                   lire le mot de passe depuis l’entrée standard\n"
-"  -u, --user=utilisateur        exécuter la commande (ou modifier le fichier)\n"
-"                                sous l’identité de l’utilisateur indiqué\n"
-"                                (nom ou UID)\n"
-"  -V, --version                 afficher les informations de version et quitter\n"
-"  --                            arrêter l’analyse des arguments de la ligne\n"
-"                                de commande"
+#. TRANSLATORS: This is sudo-specific jargon.
+#: src/sudoers/entry/verbose.rs:54
+msgid "RunAsUsers"
+msgstr "Utilisateurs RunAs"
 
-#: src/sudo/cli/mod.rs:153 src/sudo/cli/mod.rs:218 src/sudo/cli/mod.rs:290
-#: src/sudo/cli/mod.rs:379 src/sudo/cli/mod.rs:392 src/sudo/cli/mod.rs:823
+#. TRANSLATORS: This is sudo-specific jargon.
+#: src/sudoers/entry/verbose.rs:64
+msgid "RunAsGroups"
+msgstr "Groupes RunAs"
+
+#: src/sudoers/entry/verbose.rs:70
+msgid "Options"
+msgstr "Options"
+
+#. TRANSLATORS: This is sudo-specific jargon.
+#: src/sudoers/entry/verbose.rs:79
+msgid "Cwd"
+msgstr "Cwd"
+
+#: src/system/audit.rs:210
 #, rust-format
-msgid "{context} cannot be used together with {option}"
-msgstr "{context} et {option} sont incompatibles"
+msgid "{path} must be owned by root"
+msgstr "{path} doit appartenir à root"
 
-#: src/sudo/cli/mod.rs:227
-msgid "must specify at least one file path"
-msgstr "au moins un chemin de fichier doit être indiqué"
-
-#: src/sudo/cli/mod.rs:302
+#: src/system/audit.rs:215
 #, rust-format
-msgid "'{option}' flag must be accompanied by a command"
-msgstr "l’option « {option} » doit être accompagnée d’une commande"
+msgid "{path} cannot be group-writable"
+msgstr "{path} ne doit pas être accessible en écriture par le groupe"
 
-#: src/sudo/cli/mod.rs:388
-msgid "command (positional argument)"
-msgstr "commande (argument positionnel)"
-
-#: src/sudo/cli/mod.rs:403
-msgid "expected one of: --login, --shell, a command as a positional argument"
-msgstr ""
-"l’un des éléments suivants est attendu : --login, --shell ou une commande en "
-"argument positionnel"
-
-#: src/sudo/cli/mod.rs:544
+#: src/system/audit.rs:220
 #, rust-format
-msgid "'{option}' does not take any arguments"
-msgstr "« {option} » n’accepte aucun argument"
+msgid "{path} cannot be world-writable"
+msgstr "{path} ne doit pas être accessible en écriture par tout le monde"
 
-#: src/sudo/cli/mod.rs:556 src/sudo/cli/mod.rs:589
+#: src/system/audit.rs:257 src/system/audit.rs:303
 #, rust-format
-msgid "'{option}' expects an argument"
-msgstr "« {option} » nécessite un argument"
+msgid "{path} has no valid parent directory"
+msgstr "{path} n’a pas de répertoire parent valide"
 
-#: src/sudo/cli/mod.rs:577
-msgid "invalid option '='"
-msgstr "option « = » non valide"
+#: src/system/audit.rs:392
+msgid "invalid path"
+msgstr "chemin non valide"
 
-#: src/sudo/cli/mod.rs:632
-msgid ""
-"expected one of these actions: --help, --version, --remove-timestamp, --"
-"validate, --list, --edit, --login, --shell, a command as a positional "
-"argument, --reset-timestamp"
-msgstr ""
-"l’une des actions suivantes est attendue : --help, --version, --remove-"
-"timestamp, --validate, --list, --edit, --login, --shell, une commande en "
-"argument positionnel, --reset-timestamp"
+#: src/system/audit.rs:400
+msgid "path must be absolute"
+msgstr "le chemin doit être absolu"
 
-#: src/sudo/cli/mod.rs:672
-#, rust-format
-msgid "preserving the entire environment is not supported, '{flag}' is ignored"
-msgstr ""
-"la préservation de l’environnement complet n’est pas prise en charge, "
-"« {flag} » est ignoré"
+#: src/system/audit.rs:412 src/system/audit.rs:436
+msgid "cannot open a file in a path writable by the user"
+msgstr "impossible d’ouvrir un fichier situé dans un chemin accessible en écriture par l’utilisateur"
 
-#: src/sudo/cli/mod.rs:716 src/sudo/cli/mod.rs:745
-msgid "invalid option provided"
-msgstr "une option non valide a été fournie"
-
-#: src/sudo/cli/mod.rs:763
-msgid "sudoedit doesn't need to be run via sudo"
-msgstr "sudoedit n’a pas besoin d’être lancé via sudo"
-
-#: src/sudo/cli/mod.rs:875
-msgid "command"
-msgstr "commande"
-
-#: src/sudo/cli/mod.rs:876
-msgid "environment variable"
-msgstr "variable d’environnement"
-
-#: src/sudo/cli/help.rs:13
-msgid "sudo - run commands as another user"
-msgstr "sudo - exécuter des commandes sous l’identité d’un autre utilisateur"
-
-#: src/sudo/pipeline.rs:30
-#, rust-format
-msgid ""
-"sudoers file not found: {path}\n"
-"\n"
-"The sudoers file is required for sudo-rs to function. Please ensure:\n"
-"- The file exists at the expected location\n"
-"- You have the necessary permissions to read it\n"
-"- If setting up sudo-rs for the first time, create a sudoers file with "
-"appropriate permissions\n"
-"\n"
-"For more information, see the sudo-rs documentation."
-msgstr ""
-"fichier sudoers introuvable : {path}\n"
-"\n"
-"Le fichier sudoers est indispensable au fonctionnement de sudo-rs. "
-"Vérifiez que :\n"
-"- le fichier se trouve bien à l’emplacement attendu ;\n"
-"- vous disposez des droits nécessaires pour le lire ;\n"
-"- si vous installez sudo-rs pour la première fois, vous avez créé un "
-"fichier sudoers avec les permissions adéquates.\n"
-"\n"
-"Pour plus d’informations, consultez la documentation de sudo-rs."
-
-#: src/sudo/pipeline.rs:41
-#, rust-format
-msgid "invalid configuration: {error}"
-msgstr "configuration non valide : {error}"
-
-#: src/sudo/cli/help.rs:3
-msgid ""
-"usage: sudo -h | -K | -k | -V\n"
-"usage: sudo [-ABbknS] [-p prompt] [-D directory] [-g group] [-u user] [-i | "
-"-s] [command [arg ...]]\n"
-"usage: sudo -v [-ABknS] [-p prompt] [-g group] [-u user]\n"
-"usage: sudo -l [-ABknS] [-p prompt] [-U user] [-g group] [-u user] [command "
-"[arg ...]]\n"
-"usage: sudo -e [-ABknS] [-p prompt] [-D directory] [-g group] [-u user] "
-"file ..."
-msgstr ""
-"utilisation : sudo -h | -K | -k | -V\n"
-"utilisation : sudo [-ABbknS] [-p invite] [-D répertoire] [-g groupe] "
-"[-u utilisateur] [-i | -s] [commande [arg ...]]\n"
-"utilisation : sudo -v [-ABknS] [-p invite] [-g groupe] [-u utilisateur]\n"
-"utilisation : sudo -l [-ABknS] [-p invite] [-U utilisateur] [-g groupe] "
-"[-u utilisateur] [commande [arg ...]]\n"
-"utilisation : sudo -e [-ABknS] [-p invite] [-D répertoire] [-g groupe] "
-"[-u utilisateur] fichier ..."
-
-#: src/sudo/cli/help.rs:17
-msgid ""
-"Options:\n"
-"  -A, --askpass                 use a helper program for password prompting\n"
-"  -b, --background              run command in the background\n"
-"  -B, --bell                    ring bell when prompting\n"
-"  -D, --chdir=directory         change the working directory before running "
-"command\n"
-"  -e, --edit                    edit files instead of running a command\n"
-"  -g, --group=group             run command as the specified group name or "
-"ID\n"
-"  -h, --help                    display help message and exit\n"
-"  -i, --login                   run login shell as the target user; a "
-"command may also be specified\n"
-"  -K, --remove-timestamp        remove timestamp file completely\n"
-"  -k, --reset-timestamp         invalidate timestamp file\n"
-"  -l, --list                    list user's privileges or check a specific "
-"command; use twice for longer format\n"
-"  -n, --non-interactive         non-interactive mode, no prompts are used\n"
-"  -p, --prompt=prompt           use the specified password prompt\n"
-"  -S, --stdin                   read password from standard input\n"
-"  -s, --shell                   run shell as the target user; a command may "
-"also be specified\n"
-"  -U, --other-user=user         in list mode, display privileges for user\n"
-"  -u, --user=user               run command (or edit file) as specified user "
-"name or ID\n"
-"  -V, --version                 display version information and exit\n"
-"  -v, --validate                update user's timestamp without running a "
-"command\n"
-"      --preserve-env=list       preserve specific environment variables\n"
-"  --                            stop processing command line arguments"
-msgstr ""
-"Options :\n"
-"  -A, --askpass                 utiliser un programme auxiliaire pour demander\n"
-"                                le mot de passe\n"
-"  -b, --background              exécuter la commande en arrière-plan\n"
-"  -B, --bell                    émettre un bip lors de la demande de saisie\n"
-"  -D, --chdir=répertoire        changer de répertoire de travail avant\n"
-"                                d’exécuter la commande\n"
-"  -e, --edit                    modifier des fichiers au lieu d’exécuter\n"
-"                                une commande\n"
-"  -g, --group=groupe            exécuter la commande avec le groupe indiqué\n"
-"                                (nom ou GID)\n"
-"  -h, --help                    afficher l’aide et quitter\n"
-"  -i, --login                   lancer un shell de connexion en tant\n"
-"                                qu’utilisateur cible ; une commande peut\n"
-"                                aussi être indiquée\n"
-"  -K, --remove-timestamp        supprimer complètement le fichier d’horodatage\n"
-"  -k, --reset-timestamp         invalider le fichier d’horodatage\n"
-"  -l, --list                    lister les privilèges de l’utilisateur ou\n"
-"                                vérifier une commande précise ; à utiliser\n"
-"                                deux fois pour un affichage détaillé\n"
-"  -n, --non-interactive         mode non interactif, aucune question n’est posée\n"
-"  -p, --prompt=invite           utiliser l’invite de mot de passe indiquée\n"
-"  -S, --stdin                   lire le mot de passe depuis l’entrée standard\n"
-"  -s, --shell                   lancer un shell en tant qu’utilisateur cible ;\n"
-"                                une commande peut aussi être indiquée\n"
-"  -U, --other-user=utilisateur  en mode liste, afficher les privilèges de\n"
-"                                l’utilisateur indiqué\n"
-"  -u, --user=utilisateur        exécuter la commande (ou modifier le fichier)\n"
-"                                sous l’identité de l’utilisateur indiqué\n"
-"                                (nom ou UID)\n"
-"  -V, --version                 afficher les informations de version et quitter\n"
-"  -v, --validate                renouveler l’horodatage de l’utilisateur sans\n"
-"                                exécuter de commande\n"
-"      --preserve-env=liste      préserver les variables d’environnement\n"
-"                                indiquées\n"
-"  --                            arrêter l’analyse des arguments de la ligne\n"
-"                                de commande"
-
-#: src/common/error.rs:74
-msgid ""
-"The \"no new privileges\" flag is set, which prevents sudo from running as "
-"root.\n"
-"If sudo is running in a container, you may need to adjust the container "
-"configuration to disable the flag."
-msgstr ""
-"L’attribut « no new privileges » est activé, ce qui empêche sudo de "
-"s’exécuter en tant que root.\n"
-"Si sudo s’exécute dans un conteneur, vous devrez peut-être modifier la "
-"configuration du conteneur pour désactiver cet attribut."
-
-#: src/sudo/cli/mod.rs:505
-#, rust-format
-msgid "argument '{arg}' is not valid UTF-8"
-msgstr "l’argument « {arg} » n’est pas une chaîne UTF-8 valide"
+#: src/system/audit.rs:454
+msgid "error in provided path"
+msgstr "erreur dans le chemin fourni"
