@@ -1,5 +1,32 @@
 # Changelog
 
+## [0.2.16] - 2026-12-07
+
+### Added
+- The directory of the sudoers file (default `/etc`) is now configurable at
+  build time by setting the `SUDO_RS_SUDOERS_PATH` environment variable (#1610)
+- Georgian, French and Bulgarian translations
+
+### Changed
+- When a user has no sudo permissions to run a certain command, sudo will now
+  suggest they run the `sudo --list` command (#1659)
+- Alias definitions can now contain up to 10000 entries instead of 128 (#1715)
+- Word erase character (^W) clears the password field (#1596)
+
+### Fixed
+- Bracket glob expressions were parsed successfully but silently ignored in
+  argument positions (#1731)
+- An unknown `Defaults` setting would cause the rest of a `Defaults` directive
+  to be rejected as well. (#1711)
+- When a TTY was unexpectedly closed, in some cases the zombie processes would
+  remain. This was originally identified in Todd Miller's sudo. (#1379)
+- sudo would lock out all other sudo invocations while waiting for a password,
+  instead of only its own terminal device (#1682)
+- `su -s` could be used to discover the existence of files that are
+  inaccessible to the invoking user (GHSA-phfg-q9x5-3w7c)
+- `SUDO_PROMPT` was ignored when using `-l`, `-v` or `-e` (#1713)
+- `passwd_timeout` was omitted from `man sudoers` (#1687)
+
 ## [0.2.15] - 2026-08-31
 
 ### Added
