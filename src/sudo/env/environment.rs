@@ -177,7 +177,7 @@ fn should_keep(key: &OsStr, value: &OsStr, cfg: &Restrictions) -> bool {
 
     if in_table((key, value), cfg.env_check) {
         if key == "TZ" {
-            return in_table((key, value), cfg.env_keep) || is_safe_tz(value.as_bytes());
+            return is_safe_tz(value.as_bytes());
         } else {
             return !value.as_bytes().iter().any(|c| *c == b'%' || *c == b'/');
         }
