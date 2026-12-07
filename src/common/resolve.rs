@@ -334,7 +334,7 @@ fn normalize_lexically(path: &Path) -> PathBuf {
                 if depth > 0 {
                     depth -= 1;
                     buf.pop();
-                } else {
+                } else if buf != Path::new("/") {
                     buf.push(part);
                 }
             }
@@ -413,9 +413,9 @@ mod test {
     fn normalization() {
         for (path, expected) in [
             ("../../..", "../../.."),
-            ("/..", "/.."),
-            ("/../..", "/../.."),
-            ("/./..", "/.."),
+            ("/..", "/"),
+            ("/../..", "/"),
+            ("/./..", "/"),
             ("foo/bar", "foo/bar"),
             ("foo/./bar", "foo/bar"),
             ("foo/../bar", "bar"),
@@ -425,7 +425,7 @@ mod test {
             ("/foo/bar/..", "/foo"),
             ("/foo/../bar/..", "/"),
             ("/foo/bar/../..", "/"),
-            ("/foo/../bar/../..", "/.."),
+            ("/foo/../bar/../..", "/"),
         ] {
             assert_eq!(normalize_lexically(Path::new(path)), Path::new(expected));
         }
