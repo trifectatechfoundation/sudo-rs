@@ -6,6 +6,7 @@ use crate::pam::{PamContext, PamError, PamErrorType};
 use crate::system::term::current_tty_name;
 
 use std::env;
+use std::io::ErrorKind;
 
 use cli::SuAction;
 use context::SuContext;
@@ -105,7 +106,16 @@ fn run(options: SuRunOptions) -> Result<(), Error> {
     environment.extend(pam.env()?);
 
     // run command and return corresponding exit code
-    let command_exit_reason = crate::exec::run_command(context.as_run_options(), environment);
+    let command_exit_reason = crate::exec::run_command(context.as_run_options(), environment)
+        .map_err(|err| {
+            if err.kind() == ErrorKind::NotFound {
+                Error::CommandNotFound(context.command)
+            } else if err.kind() == ErrorKind::PermissionDenied {
+                Error::InvalidCommand(context.command)
+            } else {
+                err.into()
+            }
+        });
 
     pam.close_session();
 

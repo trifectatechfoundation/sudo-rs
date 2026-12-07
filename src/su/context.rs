@@ -6,11 +6,11 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use crate::common::{error::Error, resolve::CurrentUser};
+use crate::common::{command::is_qualified, error::Error, resolve::CurrentUser};
 use crate::exec::{RunOptions, Umask};
 use crate::log::user_warn;
+use crate::system::interface::UserId;
 use crate::system::{Group, User};
-use crate::{common::resolve::is_valid_executable, system::interface::UserId};
 
 type Environment = HashMap<OsString, OsString>;
 
@@ -25,13 +25,13 @@ const PATH_DEFAULT_ROOT: &str = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/b
 
 #[derive(Debug)]
 pub(crate) struct SuContext {
-    command: PathBuf,
-    arguments: Vec<OsString>,
+    pub(crate) command: PathBuf,
+    pub(crate) arguments: Vec<OsString>,
     pub(crate) options: SuRunOptions,
     pub(crate) environment: Environment,
     pub(crate) user: User,
     pub(crate) requesting_user: CurrentUser,
-    group: Group,
+    pub(crate) group: Group,
 }
 
 /// check that a shell is not restricted / exists in /etc/shells
@@ -136,6 +136,11 @@ impl SuContext {
             })
             .unwrap_or(user_shell.clone());
 
+        // A shell must be a qualified path
+        if !is_qualified(&command) {
+            return Err(Error::CommandNotFound(command));
+        }
+
         // If the target user has a restricted shell (i.e. the shell field of
         // this user's entry in /etc/passwd is not listed in /etc/shells),
         // then the --shell option or the $SHELL environment variable won't be
@@ -143,14 +148,6 @@ impl SuContext {
         if is_restricted(user_shell.as_path()) && !is_current_root {
             command = user_shell.to_path_buf();
             user_warn!("using restricted shell {path}", path = command.display());
-        }
-
-        if !command.exists() {
-            return Err(Error::CommandNotFound(command));
-        }
-
-        if !is_valid_executable(&command) {
-            return Err(Error::InvalidCommand(command));
         }
 
         // pass command to shell
@@ -216,12 +213,9 @@ impl SuContext {
 
 #[cfg(test)]
 mod tests {
-    use std::path::PathBuf;
-
     use crate::{
-        common::{Error, resolve::CurrentUser},
+        common::Error,
         su::cli::{SuAction, SuOptions, SuRunOptions},
-        su::context::{User, is_restricted},
     };
 
     use super::SuContext;
@@ -256,34 +250,5 @@ mod tests {
 
         assert!(result.is_err());
         assert_eq!(format!("{}", result.err().unwrap()), format!("{expected}"));
-    }
-
-    #[test]
-    fn invalid_shell() {
-        let cur_user = CurrentUser::resolve().unwrap();
-        let daemon = User::from_name(c"daemon").unwrap().unwrap();
-        for user in [&cur_user, &daemon] {
-            let options = get_options(&["-s", "/not/a/shell", &user.name]);
-            let result = SuContext::from_env(options);
-            let expected;
-
-            // this test is allowed to fail if run as root -- do not run unit tests as root
-            if is_restricted(&user.shell) {
-                if let Ok(ctx) = result {
-                    // some linux distro's actually provide a "/bin/nologin" command; in this
-                    // case we test that the --shell command is properly ignored
-                    assert_eq!(ctx.command, user.shell);
-                    return;
-                } else {
-                    // others (Fedora) do not
-                    expected = Error::CommandNotFound(PathBuf::from(&user.shell));
-                }
-            } else {
-                expected = Error::CommandNotFound(PathBuf::from("/not/a/shell"));
-            }
-
-            assert!(result.is_err());
-            assert_eq!(format!("{}", result.err().unwrap()), format!("{expected}"));
-        }
     }
 }
