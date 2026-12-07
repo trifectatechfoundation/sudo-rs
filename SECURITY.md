@@ -3,7 +3,7 @@
 
 Instead, you can report them using [our security page](https://github.com/trifectatechfoundation/sudo-rs/security). Alternatively, you can also send them
 by email to security+sudo@trifectatech.org. You can encrypt your email using GnuPG if you want. Use the GPG key with fingerprint
-[C2E4 CAC4 B122 25DE 1C3B  B1C9 289D 0820 03D0 1E95](https://keys.openpgp.org/search?q=C2E4CAC4B12225DE1C3BB1C9289D082003D01E95).
+[48B2 5385 D023 AAED 492E  2F2A 58E8 4D55 B927 3EC7](https://keys.openpgp.org/search?q=48B25385D023AAED492E2F2A58E84D55B9273EC7).
 
 Include as much of the following information:
 
