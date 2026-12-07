@@ -290,7 +290,7 @@ Some other notable restrictions to be aware of:
   that resource limits, umasks, etc have to be configured via PAM and not through
   the sudoers file.
 * sudo-rs will not include the sendmail support of original sudo.
-* The sudoers file must be valid UTF-8.
+* The sudoers file must be valid UTF-8, and user and group names are matched case sensitively.
 * To prevent a common configuration mistake in the sudoers file, wildcards
   are only supported in *argument positions* for a command as the final argument.
   E.g., `%sudoers ALL = /sbin/fsck*` will allow `sudo fsck` and `sudo fsck_exfat` as expected,
