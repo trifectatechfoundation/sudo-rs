@@ -175,13 +175,12 @@ fn should_keep(key: &OsStr, value: &OsStr, cfg: &Restrictions) -> bool {
         return false;
     }
 
-    if key == "TZ" {
-        return in_table((key, value), cfg.env_keep)
-            || (in_table((key, value), cfg.env_check) && is_safe_tz(value.as_bytes()));
-    }
-
     if in_table((key, value), cfg.env_check) {
-        return !value.as_bytes().iter().any(|c| *c == b'%' || *c == b'/');
+        if key == "TZ" {
+            return is_safe_tz(value.as_bytes());
+        } else {
+            return !value.as_bytes().iter().any(|c| *c == b'%' || *c == b'/');
+        }
     }
 
     in_table((key, value), cfg.env_keep)
