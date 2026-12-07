@@ -1,5 +1,5 @@
 ---
-title: VISUDO(8) sudo-rs 0.2.15 | sudo-rs
+title: VISUDO(8) sudo-rs 0.2.16 | sudo-rs
 ---
 
 # NAME
