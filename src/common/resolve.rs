@@ -411,35 +411,23 @@ mod test {
 
     #[test]
     fn normalization() {
-        assert_eq!(
-            normalize_lexically(Path::new("../../..")),
-            Path::new("../../..")
-        );
-        assert_eq!(normalize_lexically(Path::new("/..")), Path::new("/.."));
-        assert_eq!(
-            normalize_lexically(Path::new("/../..")),
-            Path::new("/../..")
-        );
-        assert_eq!(normalize_lexically(Path::new("/./..")), Path::new("/.."));
-        assert_eq!(
-            normalize_lexically(Path::new("foo/bar")),
-            Path::new("foo/bar")
-        );
-        assert_eq!(
-            normalize_lexically(Path::new("foo/./bar")),
-            Path::new("foo/bar")
-        );
-        assert_eq!(
-            normalize_lexically(Path::new("foo/../bar")),
-            Path::new("bar")
-        );
-        assert_eq!(
-            normalize_lexically(Path::new("/foo/../bar")),
-            Path::new("/bar")
-        );
-        assert_eq!(
-            normalize_lexically(Path::new("/foo/bar/..")),
-            Path::new("/foo")
-        );
+        for (path, expected) in [
+            ("../../..", "../../.."),
+            ("/..", "/.."),
+            ("/../..", "/../.."),
+            ("/./..", "/.."),
+            ("foo/bar", "foo/bar"),
+            ("foo/./bar", "foo/bar"),
+            ("foo/../bar", "bar"),
+            ("foo/../bar", "bar"),
+            ("foo/bar/..", "foo"),
+            ("/foo/../bar", "/bar"),
+            ("/foo/bar/..", "/foo"),
+            ("/foo/../bar/..", "/"),
+            ("/foo/bar/../..", "/"),
+            ("/foo/../bar/../..", "/.."),
+        ] {
+            assert_eq!(normalize_lexically(Path::new(path)), Path::new(expected));
+        }
     }
 }
