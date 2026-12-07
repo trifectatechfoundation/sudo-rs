@@ -329,7 +329,13 @@ fn normalize_lexically(path: &Path) -> PathBuf {
                 depth += 1;
                 buf.push(part);
             }
-            Component::CurDir => continue,
+            Component::CurDir => {
+                if depth > 0 {
+                    continue;
+                } else if buf != Path::new("/") {
+                    buf.push(part);
+                }
+            }
             Component::ParentDir => {
                 if depth > 0 {
                     depth -= 1;
@@ -412,7 +418,11 @@ mod test {
     #[test]
     fn normalization() {
         for (path, expected) in [
+            (".", "."),
+            ("..", ".."),
+            ("./../..", "./../.."),
             ("../../..", "../../.."),
+            ("/.", "/"),
             ("/..", "/"),
             ("/../..", "/"),
             ("/./..", "/"),
@@ -421,6 +431,8 @@ mod test {
             ("foo/../bar", "bar"),
             ("foo/../bar", "bar"),
             ("foo/bar/..", "foo"),
+            ("./foo/../bar", "./bar"),
+            ("./foo/bar/..", "./foo"),
             ("/foo/../bar", "/bar"),
             ("/foo/bar/..", "/foo"),
             ("/foo/../bar/..", "/"),
