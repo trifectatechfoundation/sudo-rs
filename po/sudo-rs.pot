@@ -49,12 +49,12 @@ msgstr ""
 msgid "Cwd"
 msgstr ""
 
-#: src/pam/askpass.rs:53
+#: src/pam/askpass.rs:39
 #, rust-format
 msgid "Failed to run askpass program {path}: {error}"
 msgstr ""
 
-#: src/pam/error.rs:211 src/common/error.rs:136 src/common/error.rs:143
+#: src/pam/error.rs:211 src/common/error.rs:139 src/common/error.rs:146
 msgid "Unexpected null character in input"
 msgstr ""
 
@@ -79,7 +79,7 @@ msgstr ""
 msgid "PAM error: {error}"
 msgstr ""
 
-#: src/pam/error.rs:226 src/common/error.rs:116
+#: src/pam/error.rs:226 src/common/error.rs:119
 #, rust-format
 msgid "IO error: {error}"
 msgstr ""
@@ -130,39 +130,39 @@ msgstr ""
 msgid "input needed"
 msgstr ""
 
-#: src/system/audit.rs:181
+#: src/system/audit.rs:210
 #, rust-format
 msgid "{path} must be owned by root"
 msgstr ""
 
-#: src/system/audit.rs:186
+#: src/system/audit.rs:215
 #, rust-format
 msgid "{path} cannot be group-writable"
 msgstr ""
 
-#: src/system/audit.rs:191
+#: src/system/audit.rs:220
 #, rust-format
 msgid "{path} cannot be world-writable"
 msgstr ""
 
-#: src/system/audit.rs:228 src/system/audit.rs:253
+#: src/system/audit.rs:257 src/system/audit.rs:303
 #, rust-format
 msgid "{path} has no valid parent directory"
 msgstr ""
 
-#: src/system/audit.rs:331
+#: src/system/audit.rs:392
 msgid "invalid path"
 msgstr ""
 
-#: src/system/audit.rs:339
+#: src/system/audit.rs:400
 msgid "path must be absolute"
 msgstr ""
 
-#: src/system/audit.rs:351 src/system/audit.rs:375
+#: src/system/audit.rs:412 src/system/audit.rs:436
 msgid "cannot open a file in a path writable by the user"
 msgstr ""
 
-#: src/system/audit.rs:393
+#: src/system/audit.rs:454
 msgid "error in provided path"
 msgstr ""
 
@@ -202,30 +202,30 @@ msgstr ""
 msgid "group '{group}' not found"
 msgstr ""
 
-#: src/common/error.rs:91
+#: src/common/error.rs:94
 msgid "interactive authentication is required"
 msgstr ""
 
-#: src/common/error.rs:95
+#: src/common/error.rs:98
 msgid "you are not allowed to set the following environment variables:"
 msgstr ""
 
-#: src/common/error.rs:111
+#: src/common/error.rs:114
 #, rust-format
 msgid "cannot execute '{path}': {error}"
 msgstr ""
 
-#: src/common/error.rs:122
+#: src/common/error.rs:125
 #, rust-format
 msgid "maximum {num} incorrect authentication attempts"
 msgstr ""
 
-#: src/common/error.rs:128
+#: src/common/error.rs:131
 #, rust-format
 msgid "you are not allowed to use '--chdir {path}' with '{command}'"
 msgstr ""
 
-#: src/common/error.rs:150
+#: src/common/error.rs:153
 #, rust-format
 msgid "unable to change AppArmor profile to {profile}: {error}"
 msgstr ""
@@ -234,7 +234,7 @@ msgstr ""
 msgid "Authentication failed, try again."
 msgstr ""
 
-#: src/exec/mod.rs:154
+#: src/exec/mod.rs:153
 #, rust-format
 msgid "unable to change directory to {path}: {error}"
 msgstr ""
@@ -448,11 +448,11 @@ msgstr ""
 msgid "sudoedit doesn't need to be run via sudo"
 msgstr ""
 
-#: src/sudo/cli/mod.rs:875
+#: src/sudo/cli/mod.rs:878
 msgid "command"
 msgstr ""
 
-#: src/sudo/cli/mod.rs:876
+#: src/sudo/cli/mod.rs:879
 msgid "environment variable"
 msgstr ""
 
@@ -460,7 +460,7 @@ msgstr ""
 msgid "sudo - run commands as another user"
 msgstr ""
 
-#: src/sudo/pipeline.rs:30
+#: src/sudo/pipeline.rs:33
 #, rust-format
 msgid ""
 "sudoers file not found: {path}\n"
@@ -474,7 +474,7 @@ msgid ""
 "For more information, see the sudo-rs documentation."
 msgstr ""
 
-#: src/sudo/pipeline.rs:41
+#: src/sudo/pipeline.rs:44
 #, rust-format
 msgid "invalid configuration: {error}"
 msgstr ""
@@ -535,4 +535,8 @@ msgstr ""
 #: src/sudo/cli/mod.rs:505
 #, rust-format
 msgid "argument '{arg}' is not valid UTF-8"
+msgstr ""
+
+#: src/common/error.rs:92
+msgid "Use 'sudo --list' to check your permissions."
 msgstr ""
