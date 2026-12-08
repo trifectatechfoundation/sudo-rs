@@ -4,17 +4,17 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: sudo-rs 0.2.13\n"
+"Project-Id-Version: sudo-rs 0.2.16\n"
 "Report-Msgid-Bugs-To: https://github.com/trifectatechfoundation/sudo-rs/issues\n"
 "POT-Creation-Date: 2026-10-03 17:30+0100\n"
-"PO-Revision-Date: 2026-03-10 18:37+0100\n"
+"PO-Revision-Date: 2026-12-08 10:03+0100\n"
 "Last-Translator: Nmrawe\n"
 "Language-Team: Polish\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Generator: Poedit 3.9\n"
+"X-Generator: Poedit 3.10\n"
 "X-Poedit-SourceCharset: UTF-8\n"
 
 #: src/common/error.rs:52
@@ -67,7 +67,7 @@ msgstr "Przepraszam, {user}. Obawiam się, że nie mogę tego zrobić."
 
 #: src/common/error.rs:92
 msgid "Use 'sudo --list' to check your permissions."
-msgstr ""
+msgstr "Użyj „sudo --list”, aby sprawdzić swoje uprawnienia."
 
 #: src/common/error.rs:94
 msgid "interactive authentication is required"
