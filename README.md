@@ -278,7 +278,7 @@ Exceptions to the above, with respect to your `/etc/sudoers` configuration:
 * `timestamp_type` can only be set to `tty` and `ppid`.
 * `sudoedit_checkdir` is always `on`, and `sudoedit_follow` is always `off`.
 * `logfile` is not supported --- logging is always done via syslog.
-* `log_denied` is ignored -- denied invocations are always logged.
+* `log_denied` is ignored -- denied invocations are not logged.
 
 Some other notable restrictions to be aware of:
 
