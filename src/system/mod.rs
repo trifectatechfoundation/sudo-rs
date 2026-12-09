@@ -1,5 +1,5 @@
 // TODO: remove unused attribute when system is cleaned up
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "hurd"))]
 use std::str::FromStr;
 use std::{
     ffi::{CStr, c_int, c_long, c_uint},
@@ -15,6 +15,7 @@ use crate::{
     cutils::*,
 };
 use interface::{DeviceId, GroupId, ProcessId, UserId};
+#[cfg(not(target_os = "hurd"))]
 pub use libc::PATH_MAX;
 use libc::{CLOSE_RANGE_CLOEXEC, EINVAL, ENOSYS, STDERR_FILENO};
 use time::ProcessCreateTime;
@@ -37,8 +38,11 @@ pub mod term;
 
 pub mod wait;
 
-#[cfg(not(any(target_os = "freebsd", target_os = "linux")))]
-compile_error!("sudo-rs only works on Linux and FreeBSD");
+#[cfg(not(any(target_os = "freebsd", target_os = "linux", target_os = "hurd")))]
+compile_error!("sudo-rs only works on Linux, FreeBSD and The Hurd");
+
+#[cfg(target_os = "hurd")]
+pub const PATH_MAX: c_int = 256;
 
 pub(crate) fn _exit(status: c_int) -> ! {
     // SAFETY: this function is safe to call
@@ -668,7 +672,7 @@ pub enum WithProcess {
 }
 
 impl WithProcess {
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "hurd"))]
     fn to_proc_string(&self) -> String {
         match self {
             WithProcess::Current => "self".into(),
@@ -715,7 +719,7 @@ impl Process {
 
     /// Returns the device identifier of the TTY device that is currently
     /// attached to the given process
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "hurd"))]
     pub fn tty_device_id(pid: WithProcess) -> std::io::Result<Option<DeviceId>> {
         // device id of tty is displayed as a signed integer of 32 bits
         let data: i32 = read_proc_stat(pid, 6 /* tty_nr */)?;
@@ -727,7 +731,7 @@ impl Process {
             // int. We convert via u32 because a direct conversion to DeviceId
             // would use sign extension, which would result in a different bit
             // representation
-            Ok(Some(DeviceId::new(data as u64)))
+            Ok(Some(DeviceId::new(data as _)))
         }
     }
 
@@ -799,7 +803,7 @@ impl Process {
     }
 
     /// Get the process starting time of a specific process
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "hurd"))]
     pub fn starting_time(pid: WithProcess) -> io::Result<ProcessCreateTime> {
         let process_start: u64 = read_proc_stat(pid, 21 /* start_time */)?;
 
@@ -838,7 +842,7 @@ impl Process {
 /// IMPORTANT: the first two fields are not accessible with this routine.
 ///
 /// [proc_stat_fields]: https://www.kernel.org/doc/html/latest/filesystems/proc.html#id10
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "hurd"))]
 fn read_proc_stat<T: FromStr>(pid: WithProcess, field_idx: isize) -> io::Result<T> {
     // the first two fields are skipped by the code below, and we never need them,
     // so no point in implementing code for it in this private function.
