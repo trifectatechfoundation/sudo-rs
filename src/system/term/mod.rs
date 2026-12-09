@@ -347,22 +347,22 @@ mod tests {
         unsafe {
             fork_for_test(|| {
                 // Open a new pseudoterminal.
-                let leader = Pty::open().unwrap().leader;
+                let pty = Pty::open().unwrap();
                 // On FreeBSD this returns an unspecified PID when there is no foreground process
                 // group, so skip this check on FreeBSD.
                 if cfg!(not(target_os = "freebsd")) {
                     // The pty leader should not have a foreground process group yet.
-                    assert_eq!(leader.tcgetpgrp().unwrap().inner(), 0);
+                    assert_eq!(pty.leader.tcgetpgrp().unwrap().inner(), 0);
                 }
                 // Create a new session so we can change the controlling terminal.
                 setsid().unwrap();
                 // Set the pty leader as the controlling terminal.
-                leader.make_controlling_terminal().unwrap();
+                pty.leader.make_controlling_terminal().unwrap();
                 // Set us as the foreground process group of the pty leader.
                 let pgid = getpgid(ProcessId::new(0)).unwrap();
-                leader.tcsetpgrp(pgid).unwrap();
+                pty.leader.tcsetpgrp(pgid).unwrap();
                 // Check that we are in fact the foreground process group of the pty leader.
-                assert_eq!(pgid, leader.tcgetpgrp().unwrap());
+                assert_eq!(pgid, pty.leader.tcgetpgrp().unwrap());
                 // If we haven't panicked yet, send a byte to the parent.
                 tx.write_all(&[42]).unwrap();
 
