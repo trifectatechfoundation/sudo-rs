@@ -278,7 +278,7 @@ Exceptions to the above, with respect to your `/etc/sudoers` configuration:
 * `timestamp_type` can only be set to `tty` and `ppid`.
 * `sudoedit_checkdir` is always `on`, and `sudoedit_follow` is always `off`.
 * `logfile` is not supported --- logging is always done via syslog.
-* `log_denied` is ignored -- denied invocations are always logged.
+* `log_denied` is ignored -- denied invocations are not logged.
 
 Some other notable restrictions to be aware of:
 
@@ -290,7 +290,7 @@ Some other notable restrictions to be aware of:
   that resource limits, umasks, etc have to be configured via PAM and not through
   the sudoers file.
 * sudo-rs will not include the sendmail support of original sudo.
-* The sudoers file must be valid UTF-8.
+* The sudoers file must be valid UTF-8, and user and group names are matched case sensitively.
 * To prevent a common configuration mistake in the sudoers file, wildcards
   are only supported in *argument positions* for a command as the final argument.
   E.g., `%sudoers ALL = /sbin/fsck*` will allow `sudo fsck` and `sudo fsck_exfat` as expected,
