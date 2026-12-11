@@ -322,7 +322,10 @@ impl<'a> TimeoutRead<'a> {
 
 impl TimeoutRead<'_> {
     fn read_byte(&mut self) -> io::Result<Option<u8>> {
+        #[cfg(not(target_os = "hurd"))]
         let pollmask = libc::POLLIN | libc::POLLRDHUP;
+        #[cfg(target_os = "hurd")]
+        let pollmask = libc::POLLIN | libc::POLLHUP;
 
         let mut pollfd = [libc::pollfd {
             fd: self.fd.as_raw_fd(),

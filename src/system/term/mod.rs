@@ -31,7 +31,7 @@ pub(crate) struct Pty {
 
 impl Pty {
     pub(crate) fn open() -> io::Result<Self> {
-        const PATH_MAX: usize = libc::PATH_MAX as _;
+        const PATH_MAX: usize = crate::system::PATH_MAX as _;
         // Allocate a buffer to hold the path to the pty.
         let mut path = vec![0 as c_uchar; PATH_MAX];
         // Create two integers to hold the file descriptors for each side of the pty.
