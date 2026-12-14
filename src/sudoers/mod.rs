@@ -676,11 +676,12 @@ fn match_token<T: basic_parser::Token + std::ops::Deref<Target = String>>(
 
 #[cfg(not(feature = "glob"))]
 fn match_command<'a>((cmd, args): (&'a Path, &'a [OsString])) -> impl Fn(&Command) -> bool + 'a {
-    move |(cmdpat, argpat)| {
-        let cmd_matches = if cmdpat.as_str().ends_with('/') {
-            cmd.parent() == Some(cmdpat.as_ref())
+    move |(cmdspec, argpat)| {
+        let cmdpath = Path::new(cmdspec.as_str());
+        let cmd_matches = if cmdspec.as_str().ends_with('/') {
+            cmd.parent() == Some(cmdpath)
         } else {
-            cmd == cmdpat.as_ref()
+            cmd == cmdpath
         };
 
         cmd_matches

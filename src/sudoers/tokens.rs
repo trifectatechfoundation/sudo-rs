@@ -186,7 +186,7 @@ pub struct SimpleCommand(<SimpleCommand as std::ops::Deref>::Target);
 
 impl std::ops::Deref for SimpleCommand {
     #[cfg(not(feature = "glob"))]
-    type Target = SudoPath;
+    type Target = String;
 
     #[cfg(feature = "glob")]
     type Target = glob::Pattern;
@@ -273,11 +273,10 @@ impl Token for SimpleCommand {
         #[cfg(not(feature = "glob"))]
         let make_pattern = |pat: String| {
             if pat.chars().any(|c| "*?]".contains(c)) {
-                return Err("command cannot contain glob patterns".to_string());
+                Err("command cannot contain glob patterns".to_string())
+            } else {
+                Ok(SimpleCommand(pat))
             }
-            SudoPath::new(pat.into())
-                .map(SimpleCommand)
-                .map_err(|_| "not a valid path".to_string())
         };
 
         #[cfg(feature = "glob")]
