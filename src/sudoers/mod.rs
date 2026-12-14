@@ -677,14 +677,17 @@ fn match_token<T: basic_parser::Token + std::ops::Deref<Target = String>>(
 #[cfg(not(feature = "glob"))]
 fn match_command<'a>((cmd, args): (&'a Path, &'a [OsString])) -> impl Fn(&Command) -> bool + 'a {
     move |(cmdpat, argpat)| {
-        (if cmdpat.as_str().ends_with('/') {
+        let cmd_matches = if cmdpat.as_str().ends_with('/') {
             cmd.parent() == Some(cmdpat.as_ref())
         } else {
             cmd == cmdpat.as_ref()
-        }) && match argpat {
-            Args::Prefix(vec) => args.starts_with(vec),
-            Args::Exact(vec) => args == vec.as_ref(),
-        }
+        };
+
+        cmd_matches
+            && match argpat {
+                Args::Prefix(vec) => args.starts_with(vec),
+                Args::Exact(vec) => args == vec.as_ref(),
+            }
     }
 }
 
