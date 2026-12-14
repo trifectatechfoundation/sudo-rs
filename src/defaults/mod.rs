@@ -46,7 +46,7 @@ defaults! {
     noninteractive_auth       = false
 
     log_allowed               = true
-    log_denied                = true #ignored
+    log_denied                = false #ignored
 
     insults                   = false  #ignored
 
