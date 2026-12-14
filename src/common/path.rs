@@ -38,6 +38,10 @@ impl SudoPath {
             .expect("strings that come in from CLI should not have interior null bytes")
     }
 
+    pub fn as_str(&self) -> &str {
+        &self.inner
+    }
+
     /// Resolve the use of a '~' that occurs in this `SudoPathBuf`; based on the sudoers context
     pub fn expand_tilde_in_path(&self, default_username: &SudoString) -> Result<SudoPath, Error> {
         if let Some(prefix) = self.inner.strip_prefix('~') {

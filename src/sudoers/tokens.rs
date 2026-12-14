@@ -185,6 +185,10 @@ pub type Command = (SimpleCommand, Args);
 pub struct SimpleCommand(<SimpleCommand as std::ops::Deref>::Target);
 
 impl std::ops::Deref for SimpleCommand {
+    #[cfg(not(feature = "glob"))]
+    type Target = SudoPath;
+
+    #[cfg(feature = "glob")]
     type Target = glob::Pattern;
 
     fn deref(&self) -> &Self::Target {
@@ -266,6 +270,17 @@ impl Token for SimpleCommand {
     const MAX_LEN: usize = 1024;
 
     fn construct(mut cmd: String) -> Result<Self, String> {
+        #[cfg(not(feature = "glob"))]
+        let make_pattern = |pat: String| {
+            if pat.chars().any(|c| "*?]".contains(c)) {
+                return Err("command cannot contain glob patterns".to_string());
+            }
+            SudoPath::new(pat.into())
+                .map(SimpleCommand)
+                .map_err(|_| "not a valid path".to_string())
+        };
+
+        #[cfg(feature = "glob")]
         let make_pattern = |pat: String| {
             glob::Pattern::new(&pat)
                 .map(SimpleCommand)
@@ -281,6 +296,11 @@ impl Token for SimpleCommand {
             return Err("regular expressions are not supported".to_string());
         } else if !cmd.starts_with('/') {
             return Err("fully qualified path needed".to_string());
+        }
+
+        // this limited form of wildcard is allowed, but is equivalent to "/"
+        if cmd.ends_with("/*") {
+            cmd.pop();
         }
 
         // record if the cmd ends in a slash and remove it if it does
@@ -299,7 +319,11 @@ impl Token for SimpleCommand {
 
         // if the cmd ends with a slash, any command in that directory is allowed
         if is_dir {
-            cmd.push_str("/*");
+            if cfg!(feature = "glob") {
+                cmd.push_str("/*");
+            } else {
+                cmd.push('/');
+            }
         }
 
         make_pattern(cmd)

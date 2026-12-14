@@ -215,6 +215,7 @@ fn given_directory_then_commands_in_its_subdirectories_are_not_allowed() {
 }
 
 #[test]
+#[cfg_attr(not(feature = "glob"), ignore = "wontfix")]
 fn wildcards_are_allowed_for_dir() {
     let env = Env("ALL ALL=(ALL:ALL) /usr/*/true").build();
 

@@ -137,7 +137,7 @@ fn rootpw_can_be_per_general_command() {
     const ROOT_PASSWORD: &str = "r00t";
 
     let env = Env(format!(
-        "Defaults!/usr/bin/tr* rootpw
+        "Defaults!/usr/bin/true rootpw
         Defaults passwd_tries=1
         {USERNAME} ALL=(ALL:ALL) ALL"
     ))

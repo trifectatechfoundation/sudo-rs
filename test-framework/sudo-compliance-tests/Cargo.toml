@@ -15,3 +15,4 @@ sudo-test.path = "../sudo-test"
 [features]
 default = []
 apparmor = ["sudo-test/apparmor"]
+glob = []
