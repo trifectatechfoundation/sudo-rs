@@ -136,8 +136,14 @@ impl<L: Read + Write + AsFd, R: Read + Write + AsFd> Pipe<L, R> {
         let source = &mut self.right;
         let sink = &mut self.left;
 
-        // Flush the ring buffer, then process any eventual bytes still in-flight.
-        buffer.internal.remove(sink)?;
+        // Flush the ring buffer, then process any eventual bytes still in-flight. `remove` writes
+        // at most one call's worth: a sink without vectored writes takes only the first slice of a
+        // wrapped buffer, so keep going until the buffer is empty.
+        while !buffer.internal.is_empty() {
+            if buffer.internal.remove(sink)? == 0 {
+                return Err(io::ErrorKind::WriteZero.into());
+            }
+        }
 
         if buffer.write_handle.is_active() {
             let mut buf = [0u8; RingBuffer::LEN];
