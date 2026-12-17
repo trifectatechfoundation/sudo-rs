@@ -25,6 +25,14 @@ jobs:
           # Check if the tag has a signature to prevent accidentally pushing an unsigned tag.
           git tag -l --format='%(contents:signature)' "$(echo "$GITHUB_REF" | sed 's/refs\/tags\///')" | grep --quiet SIGNATURE || (echo "Tag not signed"; exit 1)
 
+      - name: Verify origin
+        run: |
+          # Fetch key from the public record; this will also verify that it is still accurate
+          curl -sS https://keys.openpgp.org/vks/v1/by-email/security+sudo@trifectatech.org | gpg --batch --import
+
+          # Check if the tag has the right signature
+          git verify-tag "$GITHUB_REF_NAME" || exit 1
+
       - name: Run build
         run: ./util/build-release.sh
 

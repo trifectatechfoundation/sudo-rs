@@ -17,6 +17,17 @@ jobs:
       with:
         persist-credentials: false
 
+    - name: Check origin one final time
+      run: |
+        # GHA makes the tag point to the commit rather than the tag object.
+        # Remove the tag and fetch it again to get the real tag object.
+        git tag -d "$GITHUB_REF_NAME"
+        git fetch https://github.com/trifectatechfoundation/sudo-rs.git --tags
+
+        # Check if the tag still has the right signature
+        curl -sS https://keys.openpgp.org/vks/v1/by-email/security+sudo@trifectatech.org | gpg --batch --import
+        git verify-tag "$GITHUB_REF_NAME" || exit 1
+
     - uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
       id: auth
 
