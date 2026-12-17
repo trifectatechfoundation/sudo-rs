@@ -20,7 +20,7 @@ mod error;
 mod rpassword;
 mod securemem;
 
-#[cfg_attr(target_os = "linux", path = "sys_linuxpam.rs")]
+#[cfg_attr(any(target_os = "linux", target_os = "hurd"), path = "sys_linuxpam.rs")]
 #[cfg_attr(target_os = "freebsd", path = "sys_openpam.rs")]
 #[allow(nonstandard_style)]
 pub mod sys;

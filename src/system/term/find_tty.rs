@@ -24,8 +24,9 @@ pub(super) fn ttyname_from_dev() -> io::Result<Option<OsString>> {
     }
 }
 
+#[allow(clippy::useless_conversion)]
 fn is_our_tty(metadata: fs::Metadata, tty_dev: DeviceId) -> bool {
-    metadata.file_type().is_char_device() && metadata.rdev() == tty_dev.inner()
+    metadata.file_type().is_char_device() && metadata.rdev() == tty_dev.inner().into()
 }
 
 fn ttyname_from_stdioe(tty_dev: DeviceId) -> Option<OsString> {
