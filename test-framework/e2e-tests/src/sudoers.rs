@@ -1,4 +1,4 @@
-use sudo_test::{Command, Env, Output, TextFile, User};
+use sudo_test::{Command, ETC_DIR, Env, Output, TextFile, User};
 
 fn launch_server(socket_path: &str, rules: String, env: &Env) -> Output {
     let cmd = format!(
@@ -143,5 +143,41 @@ fn test_relative_remote_sudoers_fail() {
     assert_eq!(
         output.stdout(),
         format!("User {user} is not allowed to run sudo on {machine}.")
+    );
+}
+
+#[test]
+fn parse_error_in_included_file_shows_path() {
+    let env = Env(TextFile("@include sudoers2").chmod("440"))
+        .file(
+            format!("{ETC_DIR}/sudoers2"),
+            TextFile("# a comment\nthis is fine").chmod("440"),
+        )
+        .build();
+
+    let output = Command::new("visudo").arg("-c").output(&env);
+
+    output.assert_exit_code(1);
+    assert_contains!(
+        output.stderr(),
+        format!("{ETC_DIR}/sudoers2:2:9: syntax error")
+    );
+}
+
+#[test]
+fn parse_error_in_includedir_file_shows_path() {
+    let env = Env(TextFile("@includedir sudoers.d").chmod("440"))
+        .file(
+            format!("{ETC_DIR}/sudoers.d/bad"),
+            TextFile("garbage line here").chmod("440"),
+        )
+        .build();
+
+    let output = Command::new("visudo").arg("-c").output(&env);
+
+    output.assert_exit_code(1);
+    assert_contains!(
+        output.stderr(),
+        format!("{ETC_DIR}/sudoers.d/bad:1:14: syntax error")
     );
 }
