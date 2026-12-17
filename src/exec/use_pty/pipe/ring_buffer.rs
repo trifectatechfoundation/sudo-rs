@@ -285,4 +285,43 @@ mod tests {
         assert_eq!(buf.start, 2 * QUARTER_LEN);
         assert_eq!(buf.len, 0);
     }
+
+    /// A writer without its own `write_vectored`, like the user's terminal: `std`'s default
+    /// writes only the first non-empty slice.
+    struct NoVectoredWrites(Vec<u8>);
+
+    impl std::io::Write for NoVectoredWrites {
+        fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+            self.0.extend_from_slice(buf);
+            Ok(buf.len())
+        }
+
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+
+    #[test]
+    fn wrapped_buffer_needs_repeated_removes_without_vectored_writes() {
+        const HALF_LEN: usize = RingBuffer::LEN / 2;
+        let mut buf = RingBuffer::new();
+
+        // Move `start` to the middle, then fill the buffer so its contents wrap.
+        buf.insert(&mut [0u8; HALF_LEN].as_slice()).unwrap();
+        buf.remove(&mut vec![]).unwrap();
+        let expected = (0..RingBuffer::LEN).map(|i| i as u8).collect::<Vec<u8>>();
+        buf.insert(&mut expected.as_slice()).unwrap();
+        assert!(buf.is_full());
+
+        // One remove writes only the first slice...
+        let mut sink = NoVectoredWrites(vec![]);
+        assert_eq!(buf.remove(&mut sink).unwrap(), HALF_LEN);
+        assert!(!buf.is_empty());
+
+        // ...so draining takes repeated calls, and then everything arrives in order.
+        while !buf.is_empty() {
+            assert_ne!(buf.remove(&mut sink).unwrap(), 0);
+        }
+        assert_eq!(sink.0, expected);
+    }
 }
