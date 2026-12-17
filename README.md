@@ -35,7 +35,7 @@ also affect other programs and scripts that look up `sudo` in `PATH`. Note that 
 absolute path will still get original sudo. Create symlinks rather than copies: the `sudo` binary must be owned by
 root and setuid, which a plain copy would lose.
 
-To avoid that and/or to get the latest version, you can use our prepackaged binaries (see below).
+You can also use our prepackaged binaries (see below), which might also give you a more recent version.
 
 ### Ubuntu 25.10 and Newer
 
