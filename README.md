@@ -18,8 +18,22 @@ Sudo-rs currently is targeted for FreeBSD and Linux-based operating systems only
 ## Installing sudo-rs
 
 You can install sudo-rs using the package manager of your Linux distribution. Many Linux distributions will also keep
-original sudo installed and so offer sudo-rs using modified command names. You can work around that by creating e.g. an `alias`, but that will
-only change your own invocations of `sudo` to sudo-rs and not affect other programs and scripts that use `sudo`.
+original sudo installed and so offer sudo-rs using modified command names. You can work around that by creating symlinks
+with the original names in a directory that comes earlier in your `PATH` than the directory containing original sudo,
+for example `/usr/local/bin`:
+
+```sh
+sudo ln -s /usr/bin/sudo-rs /usr/local/bin/sudo
+sudo ln -s /usr/bin/sudoedit-rs /usr/local/bin/sudoedit
+sudo ln -s /usr/bin/visudo-rs /usr/local/bin/visudo
+sudo ln -s /usr/bin/su-rs /usr/local/bin/su
+```
+
+(Adjust the source paths if your distribution installs the binaries elsewhere, and check with `command -v sudo` that
+the symlink is found first.) Unlike a shell `alias`, which only changes your own interactive invocations, symlinks
+also affect other programs and scripts that look up `sudo` in `PATH`. Note that programs calling `/usr/bin/sudo` by
+absolute path will still get original sudo. Create symlinks rather than copies: the `sudo` binary must be owned by
+root and setuid, which a plain copy would lose.
 
 To avoid that and/or to get the latest version, you can use our prepackaged binaries (see below).
 
