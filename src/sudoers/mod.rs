@@ -834,6 +834,10 @@ fn analyze(
                 message,
             });
         } else {
+            let is_file = matches!(
+                ctx.include_source,
+                IncludeDirective::Include | IncludeDirective::IncludeDir
+            );
             let (res, next_state, kind) = match ctx.include_source {
                 #[cfg(feature = "unstable-remote-sudoers")]
                 IncludeDirective::Remote(peer) => (
@@ -846,7 +850,7 @@ fn analyze(
 
             match res {
                 Ok(subsudoer) => {
-                    if kind == "file" {
+                    if is_file {
                         cfg.included_files.push(ctx.path.to_owned());
                     }
                     process(cfg, ctx.path, subsudoer, ctx.diagnostics, next_state)
