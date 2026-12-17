@@ -47,6 +47,8 @@ type Customiser<Scope> = (Scope, Vec<defaults::SettingsModifier>);
 
 #[derive(Default)]
 pub struct Sudoers {
+    /// Files pulled in through @include/@includedir, in the order they were opened.
+    included_files: Vec<PathBuf>,
     rules: Vec<PermissionSpec>,
     aliases: AliasTable,
     settings: Settings,
@@ -90,6 +92,11 @@ impl Sudoers {
     pub fn open(path: impl AsRef<Path>) -> Result<(Sudoers, Vec<Error>), io::Error> {
         let sudoers = open_sudoers(path.as_ref())?;
         Ok(analyze(path.as_ref(), sudoers))
+    }
+
+    /// Paths of files included from the main sudoers file, in opening order.
+    pub fn included_files(&self) -> &[PathBuf] {
+        &self.included_files
     }
 
     pub fn read<R: io::Read, P: AsRef<Path>>(
@@ -838,7 +845,12 @@ fn analyze(
             };
 
             match res {
-                Ok(subsudoer) => process(cfg, ctx.path, subsudoer, ctx.diagnostics, next_state),
+                Ok(subsudoer) => {
+                    if kind == "file" {
+                        cfg.included_files.push(ctx.path.to_owned());
+                    }
+                    process(cfg, ctx.path, subsudoer, ctx.diagnostics, next_state)
+                }
                 Err(e) => {
                     let message = if e.kind() == io::ErrorKind::NotFound {
                         // improve the error message in this case

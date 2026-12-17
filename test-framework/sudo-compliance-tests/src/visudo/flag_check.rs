@@ -194,3 +194,22 @@ fn stdin_bad_syntax() {
     output.assert_exit_code(1);
     assert_contains!(output.stderr(), "syntax error");
 }
+
+#[test]
+fn reports_included_files() {
+    let env = Env(TextFile("@include sudoers2\n@includedir sudoers.d").chmod(DEFAULT_CHMOD))
+        .file(format!("{ETC_DIR}/sudoers2"), "")
+        .file(format!("{ETC_DIR}/sudoers.d/extra"), "")
+        .build();
+
+    let output = Command::new("visudo").arg("-c").output(&env);
+
+    output.assert_success();
+    assert!(output.stderr().is_empty());
+    assert_eq!(
+        format!(
+            "{ETC_DIR}/sudoers: parsed OK\n{ETC_DIR}/sudoers2: parsed OK\n{ETC_DIR}/sudoers.d/extra: parsed OK"
+        ),
+        output.stdout()
+    );
+}

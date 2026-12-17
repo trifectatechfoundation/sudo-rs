@@ -119,10 +119,13 @@ fn check(file_arg: Option<&str>, perms: bool, owner: bool) -> io::Result<()> {
         }
     }
 
-    let (_sudoers, errors) = Sudoers::read(&sudoers_file, &sudoers_path)?;
+    let (sudoers, errors) = Sudoers::read(&sudoers_file, &sudoers_path)?;
 
     if errors.is_empty() {
         writeln!(io::stdout(), "{}: parsed OK", sudoers_path.display())?;
+        for included in sudoers.included_files() {
+            writeln!(io::stdout(), "{}: parsed OK", included.display())?;
+        }
         return Ok(());
     }
 
