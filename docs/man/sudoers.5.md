@@ -510,6 +510,37 @@ sudo-rs logs events via syslog(3).
 
      /run/sudo/ts              Directory containing timestamps for the sudoers security policy
 
+## EXAMPLES
+
+The following entries illustrate specific, limited privileges. User and group names, paths, and commands should be adapted to the local system.
+
+Allow members of the `sudo` group to run any command as any user and group:
+
+```
+%sudo ALL=(ALL:ALL) ALL
+```
+
+Allow `alice` to reload nginx as root. Because arguments are specified, this entry matches that exact command line rather than allowing arbitrary `systemctl` arguments:
+
+```
+alice ALL=(root) /usr/bin/systemctl reload nginx
+```
+
+Allow `bob` to edit the SSH server configuration with `sudoedit`:
+
+```
+bob ALL=(root) sudoedit /etc/ssh/sshd_config
+```
+
+Define a command alias for two package-management commands and grant it to the `package-maintainers` group:
+
+```
+Cmnd_Alias PACKAGE_COMMANDS = /usr/bin/apt-get update, /usr/bin/apt-get upgrade
+%package-maintainers ALL=(root) PACKAGE_COMMANDS
+```
+
+The examples above still require the user to authenticate. See **PASSWD and NOPASSWD** before changing that behavior, and **Preventing shell escapes** before granting access to editors, pagers, shells, or other programs that can execute additional commands.
+
 ## SECURITY NOTES
 
 ### Limitations of the ‘!’ operator
