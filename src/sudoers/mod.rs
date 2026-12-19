@@ -674,6 +674,25 @@ fn match_token<T: basic_parser::Token + std::ops::Deref<Target = String>>(
     move |token| token.as_str() == text
 }
 
+#[cfg(not(feature = "glob"))]
+fn match_command<'a>((cmd, args): (&'a Path, &'a [OsString])) -> impl Fn(&Command) -> bool + 'a {
+    move |(cmdspec, argpat)| {
+        let cmdpath = Path::new(cmdspec.as_str());
+        let cmd_matches = if cmdspec.as_str().ends_with('/') {
+            cmd.parent() == Some(cmdpath)
+        } else {
+            cmd == cmdpath
+        };
+
+        cmd_matches
+            && match argpat {
+                Args::Prefix(vec) => args.starts_with(vec),
+                Args::Exact(vec) => args == vec.as_ref(),
+            }
+    }
+}
+
+#[cfg(feature = "glob")]
 fn match_command<'a>((cmd, args): (&'a Path, &'a [OsString])) -> impl Fn(&Command) -> bool + 'a {
     let opts = glob::MatchOptions {
         require_literal_separator: true,

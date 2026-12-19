@@ -222,18 +222,24 @@ fn permission_test() {
     pass!(["user ALL=/bin/hello"], "user" => root(), "server"; "/bin/hello boo");
     FAIL!(["user ALL=/bin/hello \"\""], "user" => root(), "server"; "/bin/hello boo");
     pass!(["user ALL=/bin/hello \"\""], "user" => root(), "server"; "/bin/hello");
-    pass!(["user ALL=/bin/hel*"], "user" => root(), "server"; "/bin/hello");
-    pass!(["user ALL=/bin/hel*"], "user" => root(), "server"; "/bin/help");
-    pass!(["user ALL=/bin/hel*"], "user" => root(), "server"; "/bin/help me");
-    //pass!(["user ALL=/bin/hel* *"], "user" => root(), "server"; "/bin/help");
-    FAIL!(["user ALL=/bin/hel* me"], "user" => root(), "server"; "/bin/help");
-    pass!(["user ALL=/bin/hel* me"], "user" => root(), "server"; "/bin/help me");
-    FAIL!(["user ALL=/bin/hel* me"], "user" => root(), "server"; "/bin/help me please");
-    FAIL!(["user ALL=/bin/hel* me"], "user" => root(), "server"; "/bin/help only me");
-    pass!(["user ALL=/bin/hel*"], "user" => root(), "server"; "/bin/help me please");
-    pass!(["user ALL=/bin/hel* *"], "user" => root(), "server"; "/bin/help me please");
-    pass!(["user ALL=/bin/hel* me *"], "user" => root(), "server"; "/bin/help me please");
-    pass!(["user ALL=/bin/hel* me please *"], "user" => root(), "server"; "/bin/help me please");
+    pass!(["user ALL=/bin/*"], "user" => root(), "server"; "/bin/hello");
+    pass!(["user ALL=/bin/*"], "user" => root(), "server"; "/bin/help");
+    pass!(["user ALL=/bin/*"], "user" => root(), "server"; "/bin/help me");
+    pass!(["user ALL=/bin/* *"], "user" => root(), "server"; "/bin/help");
+    FAIL!(["user ALL=/bin/* me"], "user" => root(), "server"; "/bin/help");
+    pass!(["user ALL=/bin/* me"], "user" => root(), "server"; "/bin/help me");
+    FAIL!(["user ALL=/bin/* me"], "user" => root(), "server"; "/bin/help me please");
+    FAIL!(["user ALL=/bin/* me"], "user" => root(), "server"; "/bin/help only me");
+    pass!(["user ALL=/bin/*"], "user" => root(), "server"; "/bin/help me please");
+    pass!(["user ALL=/bin/* *"], "user" => root(), "server"; "/bin/help me please");
+    pass!(["user ALL=/bin/* me *"], "user" => root(), "server"; "/bin/help me please");
+    pass!(["user ALL=/bin/* me please *"], "user" => root(), "server"; "/bin/help me please");
+
+    if cfg!(feature = "glob") {
+        pass!(["user ALL=/bin/hel* *"], "user" => root(), "server"; "/bin/help me please");
+    } else {
+        SYNTAX!(["user ALL=/bin/hel* *"]);
+    }
 
     pass!(["user ALL=(ALL:ALL) /bin/foo"], "user" => root(), "server"; "/bin/foo" => [authenticate: Authenticate::None]);
     pass!(["root ALL=(ALL:ALL) /bin/foo"], "root" => root(), "server"; "/bin/foo" => [authenticate: Authenticate::Nopasswd]);

@@ -16,7 +16,7 @@ default-run = "sudo"
 
 [dependencies]
 libc = "0.2.176"
-glob = "0.3.0"
+glob = { version="0.3.0", optional=true }
 
 [features]
 default = []
@@ -31,6 +31,11 @@ apparmor = []
 
 # whether to enable 'gettext' support for giving localized user-facing messages
 gettext = []
+
+# this enables the use of Rust globs to match commands in /etc/sudoers;
+# This might be removed in the future (the feature flag will be renamed to
+# "deprecated-glob" before we fully remove it)
+glob = ["dep:glob"]
 
 # whether to enable the unstable '@socket' feature for fetching a remote sudoers
 unstable-remote-sudoers = []

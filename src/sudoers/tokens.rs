@@ -182,7 +182,19 @@ pub type Command = (SimpleCommand, Args);
 
 /// A type that is specific to 'only commands', that can only happen in "Defaults!command" contexts;
 /// which is essentially a subset of "Command"
-pub type SimpleCommand = glob::Pattern;
+pub struct SimpleCommand(<SimpleCommand as std::ops::Deref>::Target);
+
+impl std::ops::Deref for SimpleCommand {
+    #[cfg(not(feature = "glob"))]
+    type Target = String;
+
+    #[cfg(feature = "glob")]
+    type Target = glob::Pattern;
+
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
 
 impl Token for Command {
     const MAX_LEN: usize = 1024;
@@ -258,19 +270,36 @@ impl Token for SimpleCommand {
     const MAX_LEN: usize = 1024;
 
     fn construct(mut cmd: String) -> Result<Self, String> {
-        let cvt_err = |pat: Result<_, glob::PatternError>| {
-            pat.map_err(|err| format!("wildcard pattern error {err}"))
+        #[cfg(not(feature = "glob"))]
+        let make_pattern = |pat: String| {
+            if pat.chars().any(|c| "*?]".contains(c)) {
+                Err("command cannot contain glob patterns".to_string())
+            } else {
+                Ok(SimpleCommand(pat))
+            }
+        };
+
+        #[cfg(feature = "glob")]
+        let make_pattern = |pat: String| {
+            glob::Pattern::new(&pat)
+                .map(SimpleCommand)
+                .map_err(|_| "wildcard pattern error".to_string())
         };
 
         // detect the two edges cases
         if cmd == "list" || cmd == "sudoedit" {
-            return cvt_err(glob::Pattern::new(&cmd));
+            return make_pattern(cmd);
         } else if cmd.starts_with("sha") {
             return Err("digest specifications are not supported".to_string());
         } else if cmd.starts_with('^') {
             return Err("regular expressions are not supported".to_string());
         } else if !cmd.starts_with('/') {
             return Err("fully qualified path needed".to_string());
+        }
+
+        // this limited form of wildcard is allowed, but is equivalent to "/"
+        if cmd.ends_with("/*") {
+            cmd.pop();
         }
 
         // record if the cmd ends in a slash and remove it if it does
@@ -289,10 +318,14 @@ impl Token for SimpleCommand {
 
         // if the cmd ends with a slash, any command in that directory is allowed
         if is_dir {
-            cmd.push_str("/*");
+            if cfg!(feature = "glob") {
+                cmd.push_str("/*");
+            } else {
+                cmd.push('/');
+            }
         }
 
-        cvt_err(glob::Pattern::new(&cmd))
+        make_pattern(cmd)
     }
 
     // all commands start with "/" except "sudoedit" or "list"
