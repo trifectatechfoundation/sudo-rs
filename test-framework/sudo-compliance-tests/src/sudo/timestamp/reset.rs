@@ -38,14 +38,14 @@ fn has_a_local_effect() {
     let child = Command::new("sh")
         .arg("-c")
         .arg(format!(
-            "set -e; echo {PASSWORD} | sudo -S true; touch /tmp/barrier1; until [ -f /tmp/barrier2 ]; do sleep 1; done; sudo true && true"
+            "set -e; echo {PASSWORD} | sudo -S true; touch /tmp/barrier1; until [ -f /tmp/barrier2 ]; do sleep 0.1; done; sudo true && true"
         ))
         .as_user(USERNAME)
         .spawn(&env);
 
     Command::new("sh")
         .arg("-c")
-        .arg("until [ -f /tmp/barrier1 ]; do sleep 1; done; sudo -k; touch /tmp/barrier2")
+        .arg("until [ -f /tmp/barrier1 ]; do sleep 0.1; done; sudo -k && touch /tmp/barrier2")
         .as_user(USERNAME)
         .output(&env)
         .assert_success();
