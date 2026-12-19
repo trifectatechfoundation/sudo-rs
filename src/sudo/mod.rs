@@ -11,7 +11,10 @@ use crate::system::{Process, timestamp::SessionRecordFile};
 pub(crate) use cli::SudoAction;
 #[cfg(not(test))]
 use cli::SudoAction;
-use std::{path::PathBuf, time::Duration};
+use std::{
+    path::{Path, PathBuf},
+    time::Duration,
+};
 
 mod cli;
 pub(crate) use cli::{SudoEditOptions, SudoListOptions, SudoRunOptions, SudoValidateOptions};
@@ -47,15 +50,27 @@ const VERSION: &str = if let Some(version_override) = std::option_env!("SUDO_RS_
 };
 
 pub(crate) fn candidate_sudoers_file() -> PathBuf {
-    let mut path = PathBuf::from(option_env!("SUDO_RS_SUDOERS_PATH").unwrap_or("/etc"));
+    let etc_prefix = Path::new(option_env!("SUDO_RS_SUDOERS_PATH").unwrap_or("/etc"));
 
-    path.push("sudoers-rs");
-    if !path.exists() {
-        path.set_file_name("sudoers");
-    };
+    #[rustfmt::skip]
+    // This list of files will be tried in order; if none exist than the final
+    // one will be returned (for the purpose of given an error message)
+    let mut candidates = [
+        etc_prefix.join("sudoers-rs"),
+        etc_prefix.join("sudoers"),
+    ]
+    .into_iter();
 
-    dev_info!("Running with {} file", path.display());
-    path
+    let mut chosen = candidates.next().expect("no /etc/sudoers candidates");
+    for path in candidates {
+        chosen = path;
+        if chosen.exists() {
+            break;
+        }
+    }
+
+    dev_info!("Running with {:?} file", chosen);
+    chosen
 }
 
 fn sudo_process() -> Result<(), Error> {
