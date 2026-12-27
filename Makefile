@@ -6,7 +6,7 @@ PAM_VARIANT = $$(./util/get-pam-variant.bash)
 MSGFMT ?= msgfmt
 LOCALEDIR ?= /usr/share/locale
 
-.PHONY: all clean install-mo pam-sys pam-sys-diff
+.PHONY: all clean install install-mo pam-sys pam-sys-diff
 
 pam-sys-diff:
 	@$(BINDGEN_CMD) $(PAM_SRC_DIR)/wrapper.h | \
@@ -32,3 +32,28 @@ install-mo:
 
 clean:
 	rm $(PAM_SRC_DIR)/sys.rs
+
+PREFIX ?= /usr/local
+BINDIR ?= $(PREFIX)/bin
+FEATURES ?=
+INSTALL ?= install
+CARGO ?= cargo
+
+# 'make install' installs the release binaries into $(PREFIX)/bin with
+# the setuid bit set, matching the manual install steps in the README.
+# It must be run as root; pass DESTDIR=<dir> to stage the install.
+install:
+	@if [ "$$(id -u)" -ne 0 ]; then \
+		echo "error: 'make install' must be run as root (needed for setuid)" >&2; \
+		exit 1; \
+	fi
+	$(CARGO) build --release $(if $(FEATURES),--features "$(FEATURES)")
+	$(INSTALL) -d -m 0755 $(DESTDIR)$(BINDIR)
+	$(INSTALL) -o root -m 4755 target/release/sudo   $(DESTDIR)$(BINDIR)/sudo
+	$(INSTALL) -o root -m 4755 target/release/su     $(DESTDIR)$(BINDIR)/su
+	$(INSTALL) -o root -m 0755 target/release/visudo $(DESTDIR)$(BINDIR)/visudo
+	ln -sf sudo $(DESTDIR)$(BINDIR)/sudoedit
+	@echo
+	@echo "sudo-rs installed to $(DESTDIR)$(BINDIR)."
+	@echo "You still need to create /etc/sudoers-rs and /etc/pam.d/sudo"
+	@echo "manually (see README for details)."
